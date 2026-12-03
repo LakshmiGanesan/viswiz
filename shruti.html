@@ -78,7 +78,7 @@ h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margi
 
 /* controls */
 .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .seg button{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ivory);font-family:var(--body);
   padding:10px 6px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .seg button .t{font-size:16px;font-weight:600}
@@ -168,7 +168,6 @@ footer .fine{font-size:12px;opacity:.75}
       <div class="seg" id="tuning">
         <button data-t="pa" aria-pressed="true"><span class="t">Pa</span><span class="d">Pañcama</span></button>
         <button data-t="ma" aria-pressed="false"><span class="t">Ma</span><span class="d">Madhyama</span></button>
-        <button data-t="ni" aria-pressed="false"><span class="t">Ni</span><span class="d">Niṣāda</span></button>
       </div>
       <p class="hint" id="tuneHint">The default. Pa is the 3rd harmonic of Sa, so it blends into the drone.</p>
     </div>
@@ -218,7 +217,6 @@ footer .fine{font-size:12px;opacity:.75}
   const TUNINGS = {
     pa:{name:'Pa', full:'mandra Pa', ratio:3/4, hint:'The default. Pa is the 3rd harmonic of Sa, so it blends into the drone.'},
     ma:{name:'Ma', full:'mandra Ma', ratio:2/3, hint:'For rāgas without Pa, such as Hindoḷam or Śrīrañjani. Ma sits a fourth above Sa.'},
-    ni:{name:'Ni', full:'mandra Ni', ratio:15/16, hint:'Kākali Ni, a semitone below Sa. Rare in Carnatic music; used for some Hindustani evening rāgas.'},
   };
   // 12 swarasthānas, just-intonation ratios. Shared positions carry two names.
   const SWARAS = [
@@ -241,6 +239,7 @@ footer .fine{font-size:12px;opacity:.75}
   try {
     const saved = JSON.parse(localStorage.getItem('shruti-settings-v2') || 'null');
     if (saved && KATTAI.some(x => x.id === saved.kattai)) Object.assign(state, saved, {playing:false});
+    if (!TUNINGS[state.tuning]) state.tuning = 'pa';
   } catch (e) {}
   const save = () => { try { const {playing, ...rest} = state; localStorage.setItem('shruti-settings-v2', JSON.stringify(rest)); } catch (e) {} };
 
@@ -336,7 +335,7 @@ footer .fine{font-size:12px;opacity:.75}
   function ensureCtx(){
     if (ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
-    try { ctx = new AC({latencyHint:'playback'}); } catch (e) { ctx = new AC(); }
+    try { ctx = new AC({latencyHint:'playback', sampleRate:48000}); } catch (e) { ctx = new AC(); }
     ctx.onstatechange = () => {
       if (state.playing && ctx.state !== 'running') $('status').textContent = 'Sound paused by the device. Tap Play to resume.';
     };
@@ -347,12 +346,17 @@ footer .fine{font-size:12px;opacity:.75}
     const air = ctx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 3800; air.gain.value = 0.5;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -12; comp.ratio.value = 2.5; comp.attack.value = 0.01; comp.release.value = 0.4;
-    dry = ctx.createGain(); dry.gain.value = 0.9;
-    wet = ctx.createGain(); wet.gain.value = 0.38;
+    dry = ctx.createGain(); dry.gain.value = 0.64;
+    wet = ctx.createGain(); wet.gain.value = 0.27;
     const conv = ctx.createConvolver(); conv.buffer = makeIR(3.2);
-    master.connect(hp); hp.connect(warm); warm.connect(air);
-    air.connect(dry); air.connect(conv); conv.connect(wet);
-    dry.connect(comp); wet.connect(comp); comp.connect(ctx.destination);
+    // Mellow, matched to Notation: a soft low-pass rounds off the jivāri's top and the fingertip tick of
+    // each pluck, and a shelf lowers the region the ear hears as harsh. The body of Sa and Pa is untouched.
+    const soft1 = ctx.createBiquadFilter(); soft1.type = 'lowpass'; soft1.frequency.value = 2600; soft1.Q.value = 0.5;
+    const soft2 = ctx.createBiquadFilter(); soft2.type = 'highshelf'; soft2.frequency.value = 1500; soft2.gain.value = -9;
+    master.connect(hp); hp.connect(warm); warm.connect(air); air.connect(soft1); soft1.connect(soft2);
+    soft2.connect(dry); soft2.connect(conv); conv.connect(wet);
+    const out = ctx.createGain(); out.gain.value = 0.7;
+    dry.connect(comp); wet.connect(comp); comp.connect(out); out.connect(ctx.destination);
   }
 
   // ---- iPhone / iPad: make sound play in Safari and as a Home Screen web app ----
@@ -520,7 +524,8 @@ footer .fine{font-size:12px;opacity:.75}
     src.playbackRate.value = 1 + (Math.random() - 0.5) * 0.0006;
     const g = ctx.createGain();
     const vel = [0.6, 0.52, 0.5, 0.7][i] * (0.92 + Math.random() * 0.08);
-    g.gain.setValueAtTime(vel, when);
+    // each string swells in over 20 ms, so the pluck is a soft stroke, not a snap (as in Notation)
+    g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(vel, when + 0.02);
     const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     if (pan){ pan.pan.value = [-0.22, -0.07, 0.07, 0.22][i]; src.connect(g); g.connect(pan); pan.connect(master); }
     else { src.connect(g); g.connect(master); }
