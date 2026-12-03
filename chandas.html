@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chandas · Metre Explorer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1120'/%3E%3Cpath d='M10 26 Q15 36 20 26' fill='none' stroke='%2386c18e' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='25' y='24' width='29' height='5' rx='2.5' fill='%23e6a85f'/%3E%3Cpath d='M10 44 Q15 54 20 44' fill='none' stroke='%2386c18e' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M25 44 Q30 54 35 44' fill='none' stroke='%2386c18e' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='40' y='42' width='14' height='5' rx='2.5' fill='%23e6a85f'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="Chandas">
+<meta name="theme-color" content="#0e1120">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f4ef; --surface:#ffffff; --raise:#fbfaf7;
+  --ink:#1c2140; --text:#33364a; --muted:#767a8e; --rule:#e2e0d8;
+  --laghu:#4f8657; --guru:#bf7f2c; --free:#83539d; --samam:#b3303a; --pulse:#3767a6;
+  --t-laghu:#e9f2e7; --t-guru:#f7ecdc; --t-free:#f0e7f5; --t-on:#fff3cf;
+  --serif:"EB Garamond", "Noto Serif Devanagari", Garamond, "Iowan Old Style", Georgia, serif;
+  --sans:"Source Sans 3", "Noto Serif Devanagari", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"]{
+  --bg:#0e1120; --surface:#161a2b; --raise:#1b2033;
+  --ink:#eeecf6; --text:#cfd0dc; --muted:#8d90a6; --rule:#272c42;
+  --laghu:#86c18e; --guru:#e6a85f; --free:#bb92da; --samam:#ec6670; --pulse:#7eaaf0;
+  --t-laghu:#1c2b23; --t-guru:#30281b; --t-free:#2a2236; --t-on:#3b3420;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15.5px;line-height:1.5;transition:background .25s,color .25s}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 22px 34px;display:grid;gap:20px}
+.label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.icon{width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-family:var(--serif);font-size:1.1rem;padding:0}
+.icon:hover{border-color:var(--ink)}
+.icon svg{width:16px;height:16px}
+.bar{display:flex;align-items:center;gap:8px;align-self:start;justify-self:end}
+
+header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px 28px;align-items:center;padding:6px 0 18px;border-bottom:1px solid var(--rule)}
+.ttl .kicker{display:block;margin-bottom:6px}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(2.6rem,6vw,3.8rem);color:var(--ink);margin:0;line-height:1}
+.sub{font-family:var(--serif);font-style:italic;font-size:1.2rem;color:var(--text);margin-top:4px}
+.byline{font-size:.84rem;color:var(--muted);margin-top:6px}
+.byline b{font-weight:500;color:var(--text)}
+.score{display:grid;grid-template-columns:repeat(5,minmax(78px,auto));gap:8px}
+.score div{display:grid;justify-items:center;text-align:center;line-height:1.15;border:1px solid var(--rule);background:var(--surface);border-radius:12px;padding:9px 10px 8px}
+.score b{font-family:var(--serif);font-weight:500;font-size:1.7rem;color:var(--ink);font-variant-numeric:lining-nums}
+.score span{font-size:.76rem;color:var(--muted)}
+.score i{font-style:normal;opacity:.75;display:block;font-size:.7rem}
+
+.main{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(400px,0.92fr);gap:20px;align-items:stretch}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:18px 18px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.step{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:.95rem}
+h2{font-family:var(--serif);font-weight:500;font-size:1.5rem;color:var(--ink);margin:0}
+
+/* verse card */
+.avt{display:grid;gap:14px;align-content:start;container-type:inline-size}
+.stage{display:grid;grid-template-columns:minmax(220px,290px) 1fr;gap:20px;align-items:center}
+.wheel{width:100%;aspect-ratio:1}
+.read{display:grid;gap:10px;align-content:center}
+.title{font-family:var(--serif);font-size:1.45rem;color:var(--ink);line-height:1.15;height:2.32em;overflow:hidden}
+.alias{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:1.02rem;line-height:1.3;height:2.6em;overflow:hidden}
+.formula{font-size:.93rem;line-height:1.55;height:4.7em;overflow:hidden}
+.formula b{color:var(--ink);font-weight:600}
+.kon{display:grid;gap:3px}
+.kline{display:flex;flex-wrap:wrap;gap:2px;align-items:baseline;height:3.6em;align-content:flex-start;overflow:hidden}
+.kline span{font-family:var(--serif);font-style:italic;font-size:1.06rem;color:var(--muted);padding:0 3px;border-radius:4px}
+.kline span.G{color:var(--guru)}
+.kline .gap{width:8px;padding:0}
+.kline .yt{color:var(--samam);font-style:normal;padding:0 1px}
+.kline span.on{background:var(--samam);color:#fff}
+.kline.long span{font-size:.9rem;padding:0 2px}
+.now{display:flex;align-items:baseline;gap:12px;height:4.4em;overflow:hidden}
+.now .n{font-family:var(--serif);font-size:2.6rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;min-width:1.6ch}
+.now .g{font-family:var(--serif);font-size:1.2rem;color:var(--ink)}
+.now .a{font-size:.82rem;color:var(--muted);display:inline-block;line-height:1.25}
+.ctrl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;min-height:88px;align-content:center}
+.ctrl .row2{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;min-height:30px}
+.play{grid-row:span 2;width:56px;height:56px;border-radius:50%;border:none;background:var(--samam);color:#fff;cursor:pointer;display:grid;place-items:center}
+.play svg{width:20px;height:20px}
+.play[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.laya{display:flex;align-items:center;gap:8px;min-width:0}
+.laya input{flex:1;accent-color:var(--samam)}
+.laya output{font-variant-numeric:tabular-nums;font-size:.86rem;color:var(--muted);min-width:9ch}
+.voice{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.voice button{border:none;background:transparent;padding:3px 11px;cursor:pointer;font-size:.85rem}
+.voice button + button{border-left:1px solid var(--rule)}
+.voice button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.toggle{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted);cursor:pointer}
+.toggle input{accent-color:var(--pulse)}
+.note{font-size:.86rem;border-left:2px solid var(--guru);padding:1px 0 1px 10px}
+.note:empty{display:none}
+
+/* verse laid out */
+.line{border-top:1px solid var(--rule);padding-top:12px;display:grid;gap:8px}
+.padas{display:grid;gap:7px}
+.prow{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start}
+.prow .pl{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;padding-top:7px}
+.pin{display:flex;gap:4px;align-items:flex-start}
+.grp{display:flex;flex-direction:column;gap:2px;min-width:0}
+.grp .bl{display:flex;gap:2px}
+.grp .gn{font-family:var(--serif);font-style:italic;font-size:.78rem;color:var(--muted);text-align:center;border-top:1px solid var(--rule);line-height:1.3;white-space:nowrap;overflow:hidden}
+.blk{height:30px;border-radius:6px;background:var(--t-laghu);border:1px solid transparent;display:grid;place-items:center;font-size:.8rem;color:var(--ink);min-width:0;overflow:hidden;white-space:nowrap;transition:background .08s,border-color .08s}
+.blk.G{background:var(--t-guru)}
+.blk.x{background:var(--t-free)}
+.blk.m{background:var(--raise);border-color:var(--rule)}
+.blk.A{background:var(--t-free)}
+.blk .sym{font-family:var(--serif);font-size:1rem;line-height:1}
+.blk.L .sym{color:var(--laghu)} .blk.G .sym{color:var(--guru)} .blk.x .sym{color:var(--free)}
+.blk.txt{font-family:var(--serif);font-size:.95rem}
+.blk.on{background:var(--t-on);border-color:var(--ink)}
+.yb{width:2px;align-self:stretch;background:var(--samam);border-radius:2px;margin:0 1px;max-height:30px}
+
+/* matrix */
+.choose{display:grid;gap:14px;align-content:start}
+.matrix{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+th,td{padding:3px}
+thead th{font-weight:400;text-align:left;vertical-align:bottom;padding-bottom:8px}
+thead th:first-child{width:104px}
+.cn{font-family:var(--serif);font-size:1.05rem;color:var(--ink);display:block;line-height:1.1}
+.cg{font-size:.74rem;color:var(--muted);font-style:italic;font-family:var(--serif);display:block;line-height:1.2}
+tbody th{font-weight:400;text-align:left;vertical-align:top;padding-top:6px}
+.rn{font-family:var(--serif);font-size:1.4rem;color:var(--ink);line-height:1;font-variant-numeric:lining-nums}
+.rc{font-family:var(--serif);font-size:.95rem;color:var(--ink);display:block;line-height:1.15}
+.rs{font-size:.7rem;color:var(--muted);display:block}
+tbody tr + tr th, tbody tr + tr td{border-top:1px solid var(--rule)}
+td{vertical-align:top}
+.cell{display:flex;flex-direction:column;gap:4px}
+.mt{width:100%;text-align:left;border:1px solid var(--rule);background:var(--raise);border-radius:9px;cursor:pointer;padding:4px 7px 5px;transition:background .15s,border-color .15s;display:grid;gap:3px}
+.mt:hover{border-color:var(--ink)}
+.mt .nm{font-family:var(--serif);font-size:.95rem;color:var(--ink);line-height:1.1;overflow-wrap:break-word;hyphens:manual}
+.mt svg{display:block;width:100%;height:6px}
+.mt.cur{background:var(--ink);border-color:var(--ink)}
+.mt.cur .nm{color:var(--bg)}
+.divider{border-top:1px solid var(--rule)}
+.beyond{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.chip{border:1px solid var(--rule);background:transparent;border-radius:999px;padding:3px 11px;cursor:pointer;font-size:.88rem}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sutra{display:grid;gap:8px}
+.sline{display:flex;flex-wrap:wrap;gap:3px}
+.ss{display:grid;justify-items:center;padding:3px 5px 2px;border-radius:7px;min-width:34px;border:1px solid transparent}
+.ss b{font-family:var(--serif);font-weight:400;font-size:1.12rem;color:var(--ink);line-height:1.1}
+.ss i{font-style:normal;font-family:var(--serif);font-size:1rem;line-height:1}
+.ss.L i{color:var(--laghu)} .ss.G i{color:var(--guru)}
+.ss.in{background:var(--t-on);border-color:var(--rule)}
+.gbtns{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.gb{border:1px solid var(--rule);background:transparent;border-radius:8px;padding:2px 5px 3px;min-width:40px;cursor:pointer;display:grid;justify-items:center;line-height:1.15}
+.gb b{font-family:var(--serif);font-weight:400;font-size:1rem;color:var(--ink)}
+.gb span{font-family:var(--serif);font-size:.8rem;letter-spacing:0;white-space:nowrap}
+.gb:hover,.gb.on{border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:9px;height:9px;border-radius:50%;display:inline-block}
+.L{--c:var(--laghu)} .G{--c:var(--guru)}
+.ssym{font-family:var(--serif);font-size:1rem}
+
+/* finder */
+.find{display:grid;gap:14px}
+.fgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.fin{display:grid;gap:8px}
+textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--rule);background:var(--raise);border-radius:12px;padding:10px 12px;font-family:var(--serif);font-size:1.12rem;line-height:1.5;color:var(--ink)}
+textarea::placeholder{color:var(--muted);font-style:italic}
+.fhelp{font-size:.82rem;color:var(--muted);margin:0}
+.fbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--rule);background:transparent;border-radius:999px;padding:4px 14px;cursor:pointer;font-size:.88rem}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--samam);border-color:var(--samam);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.fout{display:grid;gap:12px;align-content:start}
+.empty{color:var(--muted);font-family:var(--serif);font-style:italic;font-size:1.05rem;border:1px dashed var(--rule);border-radius:12px;padding:18px}
+.warn{font-size:.84rem;border-left:2px solid var(--guru);padding:1px 0 1px 10px}
+.verdict{border:1px solid var(--rule);background:var(--raise);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.verdict .vn{font-family:var(--serif);font-size:1.5rem;color:var(--ink);line-height:1.1}
+.verdict .vs{font-size:.85rem;color:var(--muted)}
+.verdict .also{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}
+.sclines{display:grid;gap:10px}
+.scl{display:grid;gap:4px}
+.scl .meta{font-size:.76rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px 6px;align-items:flex-start}
+.sg{display:flex;flex-direction:column;gap:2px}
+.sg .row{display:flex;gap:2px}
+.sg .gn{font-family:var(--serif);font-style:italic;font-size:.76rem;color:var(--muted);text-align:center;border-top:1px solid var(--rule);line-height:1.3}
+.sy{display:grid;justify-items:center;padding:2px 5px 1px;border-radius:6px;background:var(--t-laghu);border:1px solid transparent;min-width:26px}
+.sy.G{background:var(--t-guru)}
+.sy b{font-family:var(--serif);font-weight:400;font-size:1.05rem;color:var(--ink);line-height:1.15}
+.sy i{font-style:normal;font-family:var(--serif);font-size:.95rem;line-height:1}
+.sy.L i{color:var(--laghu)} .sy.G i{color:var(--guru)}
+.sy.off{border-color:var(--samam);border-style:dashed}
+.pbr{width:100%;height:0}
+.pbr + .sg, .chips > .pmark{margin-left:0}
+.pmark{font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;align-self:center;padding-right:2px}
+
+/* notes, footer, guide */
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 28px;margin:0;font-size:.86rem}
+.notes div{display:grid;grid-template-columns:96px 1fr;gap:8px}
+.notes dt{font-family:var(--serif);font-size:1.02rem;color:var(--ink)}
+.notes dd{margin:0;color:var(--muted)}
+footer{border-top:1px solid var(--rule);padding-top:12px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+footer em{font-family:var(--serif);font-size:1rem;color:var(--text)}
+dialog{border:1px solid var(--rule);border-radius:16px;background:var(--surface);color:var(--text);padding:0;max-width:min(720px,calc(100vw - 32px));width:100%;max-height:calc(100% - 48px)}
+dialog::backdrop{background:rgba(8,10,20,.6)}
+.guide{padding:24px 28px 22px;display:grid;gap:12px}
+.guide .top{display:flex;justify-content:space-between;align-items:center}
+.guide h2{font-size:1.9rem;line-height:1.1}
+.guide h3{font-family:var(--serif);font-weight:500;font-size:1.18rem;color:var(--ink);margin:6px 0 0}
+.guide p{margin:0;max-width:64ch}
+.close{border:1px solid var(--rule);background:transparent;border-radius:999px;padding:3px 12px;cursor:pointer;font-size:.85rem;color:var(--muted)}
+.close:hover{color:var(--ink);border-color:var(--ink)}
+.go{justify-self:start;border:none;background:var(--samam);color:#fff;border-radius:999px;padding:8px 18px;cursor:pointer}
+.keys{font-size:.85rem;color:var(--muted)}
+kbd{font-family:var(--sans);border:1px solid var(--rule);border-radius:5px;padding:0 5px;font-size:.8rem}
+.src{font-size:.82rem;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px;display:grid;gap:6px}
+.src p{max-width:none}
+
+@media (max-width:1020px){
+  header{grid-template-columns:minmax(0,1fr) auto}
+  .score{grid-column:1 / -1;grid-row:2;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .main{grid-template-columns:1fr}
+  .notes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fgrid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .gbtns{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .score{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .notes{grid-template-columns:1fr}
+  .wrap{padding:14px 12px 30px}
+  thead th:first-child{width:78px}
+  .prow{grid-template-columns:1fr}
+  .prow .pl{padding-top:0}
+}
+@container (max-width: 540px){
+  .stage{grid-template-columns:1fr}
+  .wheel{max-width:270px;justify-self:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="ttl">
+    <span class="label kicker">Sanskrit Metres · Chanting</span>
+    <h1>Chandas</h1>
+    <div class="sub">Metre Explorer · two weights, eight gaṇas, the shape of a verse</div>
+    <div class="byline">Visualisation by <b>Lakshmi Ganesan</b> · v1.0 · 3 December 2026</div>
+  </div>
+  <div class="score" aria-label="Key numbers at a glance">
+    <div><b>2</b><span>weights <i>laghu · guru</i></span></div>
+    <div><b>8</b><span>gaṇas <i>2 × 2 × 2</i></span></div>
+    <div><b>26</b><span>classes <i>1–26 syllables</i></span></div>
+    <div><b id="nMet">27</b><span>metres here <i>to play</i></span></div>
+    <div><b>67M</b><span>shapes <i>2²⁶ for 26 syllables</i></span></div>
+  </div>
+  <div class="bar">
+    <button class="icon" id="guideBtn" type="button" aria-label="Open the guide" aria-haspopup="dialog">?</button>
+    <button class="icon" id="themeBtn" type="button" aria-label="Switch to light mode"></button>
+  </div>
+</header>
+
+<div class="main">
+  <section class="card avt" aria-labelledby="avtH">
+    <div class="head"><h2 id="avtH">Padyam</h2><span class="step">one complete verse, four quarters</span></div>
+    <div class="stage">
+      <svg class="wheel" id="wheel" viewBox="0 0 300 300" role="img" aria-label="One verse"></svg>
+      <div class="read">
+        <div>
+          <div class="title" id="ttl"></div>
+          <div class="alias" id="alias"></div>
+        </div>
+        <div class="formula" id="formula"></div>
+        <div class="kon"><span class="label">Recited as</span><div class="kline" id="kline"></div></div>
+        <div class="now" aria-hidden="true"><span class="n" id="nowN">1</span><span><span class="g" id="nowG"></span><br><span class="a" id="nowA"></span></span></div>
+      </div>
+    </div>
+    <div class="ctrl">
+      <button class="play" id="play" aria-pressed="false" aria-label="Play"></button>
+      <div class="laya"><span class="label">Laya</span><input type="range" id="laya" min="80" max="480" step="10" value="240" aria-label="Laya: mātrās per minute"><output id="layaOut" for="laya">240 / min</output></div>
+      <div class="row2"><span class="label">Hear</span><span class="voice" role="group" aria-label="What you hear on each syllable"><button type="button" id="vMrid" aria-pressed="true">Mridangam</button><button type="button" id="vTalam" aria-pressed="false" title="Soft golden hand cymbals, after Tirujñānasambandar’s poṟṟāḷam">Cymbals</button><button type="button" id="vClick" aria-pressed="false">Click</button><button type="button" id="vVoice" aria-pressed="false">Ta · tā</button></span>
+      <label class="toggle" for="pulses"><input type="checkbox" id="pulses">mātrā pulses</label>
+      <label class="toggle" for="rest"><input type="checkbox" id="rest" checked>breath between verses</label></div>
+    </div>
+    <div class="line">
+      <span class="label">The verse, laid out</span>
+      <div class="padas" id="padas"></div>
+    </div>
+    <div class="note" id="note"></div>
+  </section>
+
+  <section class="card choose" aria-labelledby="chooseH">
+    <div class="head"><span class="label" id="chooseH">Class–shape matrix</span><span class="step">how long, and how it moves</span></div>
+    <div class="matrix"><table id="grid"></table></div>
+    <div class="divider"></div>
+    <div class="beyond" role="group" aria-label="Metres that count time"><span class="label">Counting time</span><span id="beyond" style="display:contents"></span></div>
+    <div class="divider"></div>
+    <div class="sutra">
+      <div class="head"><span class="label">The eight gaṇas</span><span class="step">yamātārājabhānasalagāḥ</span></div>
+      <div class="sline" id="sline" aria-label="The gaṇa sūtra, syllable by syllable"></div>
+      <div class="gbtns" id="gbtns" role="group" aria-label="Play a gaṇa"></div>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="sw" style="background:var(--laghu)"></i>Laghu ◡ · light, 1 mātrā</span>
+      <span><i class="sw" style="background:var(--guru)"></i>Guru — · heavy, 2 mātrās</span>
+      <span><i class="sw" style="background:var(--free)"></i>Free ×</span>
+      <span><i class="sw" style="background:var(--samam);border-radius:1px;width:3px"></i>Yati, a pause</span>
+    </div>
+  </section>
+</div>
+
+<section class="card find" aria-labelledby="findH">
+  <div class="head"><h2 id="findH">Find the metre</h2><span class="step">type a verse, see its weights, hear its shape</span></div>
+  <div class="fgrid">
+    <div class="fin">
+      <label class="label" for="verse">Your verse</label>
+      <textarea id="verse" spellcheck="false" autocomplete="off" placeholder="Type or paste a verse in Devanāgarī or in transliteration, one quarter or one half-verse to a line. Daṇḍas (। ॥ or |) also break lines."></textarea>
+      <p class="fhelp">Devanāgarī and IAST (ā ī ū ṛ ṃ ḥ ś ṣ) give the surest results. Plain letters work too if long vowels are doubled (aa, ii, uu) or capitalised (A, I, U). Verse numbers are ignored.</p>
+      <div class="fbtns"><button class="btn pri" id="fPlay" type="button" disabled>Play what you typed</button><button class="btn" id="fClear" type="button">Clear</button></div>
+    </div>
+    <div class="fout" id="fout"><div class="empty">Each syllable will appear here marked light ◡ or heavy —, grouped into gaṇas, with the closest metre named beside it.</div></div>
+  </div>
+</section>
+
+<dl class="notes">
+  <div><dt>Laghu</dt><dd>a light syllable: a short vowel with at most one consonant after it. One mātrā.</dd></div>
+  <div><dt>Guru</dt><dd>a heavy syllable: a long vowel, or any vowel followed by ṃ, ḥ or two consonants. Two mātrās.</dd></div>
+  <div><dt>Mātrā</dt><dd>the unit of time a light syllable takes. Laya sets how many fall in a minute.</dd></div>
+  <div><dt>Gaṇa</dt><dd>a group of three syllables. There are exactly eight ways to make one.</dd></div>
+  <div><dt>Pāda</dt><dd>a quarter of a verse. Most metres repeat one pāda shape four times.</dd></div>
+  <div><dt>Yati</dt><dd>a set pause inside a pāda, where a word should end.</dd></div>
+  <div><dt>Class</dt><dd>metres are grouped by how many syllables a pāda holds; each count has its own name.</dd></div>
+  <div><dt>Vṛtta</dt><dd>a metre that counts syllables and fixes their weights.</dd></div>
+  <div><dt>Jāti</dt><dd>in prosody, a metre that counts time in mātrās rather than syllables.</dd></div>
+</dl>
+
+<footer>
+  <em>Chandas gives a verse its gait: the pattern the breath learns before the mind does.</em>
+  <span>Design and development by Lakshmi Ganesan · First version, 3 December 2026 · Sounds are synthesised; voice made with eSpeak NG (Hindi) · Living chant stretches the textbook 2 : 1</span>
+</footer>
+</div>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="guide">
+    <div class="top"><span class="label">A guide for the curious</span><button class="close" type="button" id="guideClose">✕ Close</button></div>
+    <h2 id="guideTitle">Why “Chandas”?</h2>
+    <p>Chandas is the study of metre, one of the six limbs of Vedic learning. The word is usually traced to a root meaning “to please”. A metre is a shape in time that a verse fills, and that a chanter feels long before they can name it.</p>
+    <h3>Two weights make every shape</h3>
+    <p>Every syllable is either <b style="color:var(--laghu)">light (laghu ◡)</b>, worth one mātrā, or <b style="color:var(--guru)">heavy (guru —)</b>, worth two. A syllable is heavy when its vowel is long (ā ī ū ṝ e ai o au), or when ṃ, ḥ or two consonants follow it, even across a space between words. Everything else is light. The last syllable of a pāda may count either way.</p>
+    <h3>The rows: how many syllables</h3>
+    <p>Prosodists sort metres into twenty-six classes by the syllables in one pāda, each with its own name: Anuṣṭubh for 8, Triṣṭubh for 11, Jagatī for 12, and on to Utkṛti for 26. The matrix shows the classes most often heard in chanting, and how many light–heavy shapes each length allows (2 for every syllable, so 256 for eight).</p>
+    <h3>The columns: how the line moves</h3>
+    <p><b>Repeating</b> metres loop one small figure, like a steady beat. <b>Composed</b> metres are one long, unrepeated shape, often with a yati partway through. <b>Counted</b> metres fix the length but leave most weights free: the Vedic metres and the śloka. Under <b>Counting time</b> sit metres that count mātrās, not syllables.</p>
+    <h3>The eight gaṇas</h3>
+    <p>Three syllables, each light or heavy, can be arranged in exactly eight ways. The old memory line <i>ya-mā-tā-rā-ja-bhā-na-sa-la-gā</i> holds all eight: start at any of its first eight syllables, read three, and you have that gaṇa’s shape and name together. Tap a gaṇa to see its window and hear it.</p>
+    <h3>How to explore</h3>
+    <p>Tap a metre to hear one full verse go round the wheel, and follow the line of quarters beneath it. <b>Mridangam</b> plays a short, muted stroke for a light syllable and an open, ringing stroke for a heavy one, with a deep <i>thom</i> at the start of each pāda: a quiet bed to chant over. <b>Cymbals</b> keeps time on an imagined pair of golden hand cymbals. Gold is dense and soft, so such plates would ring lower and more quietly than brass, and settle sooner: played close, as a child would play them while singing: a muted touch for a light syllable, a low, swaying ring for a heavy one, and a deeper ring at the start of each pāda. No recording of the originals exists; this is a listening guess. It is offered in memory of Tirujñānasambandar, who, the story goes, sang his hymns clapping his small hands until Śiva gave him a pair of golden cymbals at Tirukkōlakkā, and the Goddess there, Ōcai Koṭutta Nāyaki, “she who gave the sound”, gave them their voice. In Tamil they are remembered as the poṟṟāḷam (பொற்றாளம்), the golden tāḷam. <b>Click</b> is a plain wooden metronome, higher for light and lower for heavy. <b>Ta · tā</b> recites them. <b>Mātrā pulses</b> adds a faint tap halfway through each heavy syllable, so you can feel the two beats inside it.</p>
+    <h3>Find the metre</h3>
+    <p>Type or paste a verse and Chandas marks every syllable, groups the gaṇas, and names the closest metre it knows. Syllables outlined in red are where your line and that metre disagree. That can be a typing slip, a known variant, or a poet’s licence. Then play what you typed.</p>
+    <h3>What to keep in mind</h3>
+    <p>Heavy = twice light is the textbook proportion; living chant lengthens line ends and breathes at the yati. Vedic recitation is governed by its accents (svaras) more than by syllable weight. Free syllables play as one even beat. The finder reads Devanāgarī and Roman letters only, and one line can fit more than one metre. Some names heard in stotra circles are left out until their definitions can be confirmed.</p>
+    <p class="keys"><kbd>Space</kbd> play or stop · <kbd>←</kbd> <kbd>→</kbd> previous or next metre · <kbd>↑</kbd> <kbd>↓</kbd> class · No sound on an iPhone or iPad? Turn the volume up.</p>
+    <div class="src"><p>Definitions follow the classical handbooks: Piṅgala’s <i>Chandaḥśāstra</i>, Kedāra Bhaṭṭa’s <i>Vṛttaratnākara</i> and Gaṅgādāsa’s <i>Chandomañjarī</i>, where the sources agree. Where they differ on a yati or a variant, this explorer shows the common form.</p></div>
+    <button class="go" type="button" id="guideGo">Begin with Bhujaṅgaprayāta</button>
+  </div>
+</dialog>
+
+<script>
+const VOICE_B64={"ta": "UklGRoIVAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAATElTVBoAAABJTkZPSVNGVA4AAABMYXZmNjAuMTYuMTAwAGRhdGE8FQAAAADw/+f/6f/u/wgAOgBsANMAegFKASABqgBwAG0AHwAKAPz/AwD+/wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "taa": "UklGRkYnAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAATElTVBoAAABJTkZPSVNGVA4AAABMYXZmNjAuMTYuMTAwAGRhdGEAJwAAAADy/+r/7P/w/wcANABgALsATwElAf8AlgBjAGEAGwAIAPz/AwD+/wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"};
+
+/* ================= Chandas core: data + scanner (no DOM) ================= */
+const CLASSES = [
+  {n:8,  name:"Anuṣṭubh"},
+  {n:11, name:"Triṣṭubh"},
+  {n:12, name:"Jagatī"},
+  {n:14, name:"Śakvarī"},
+  {n:15, name:"Atiśakvarī"},
+  {n:16, name:"Aṣṭi"},
+  {n:17, name:"Atyaṣṭi"},
+  {n:19, name:"Atidhṛti"},
+  {n:21, name:"Prakṛti"}
+];
+const ROWS = [
+  {id:"R", name:"Repeating", gloss:"one small figure, looped"},
+  {id:"F", name:"Composed",  gloss:"one long shape, never repeated"},
+  {id:"C", name:"Counted",   gloss:"length fixed, weights largely free"}
+];
+/* The eight gaṇas: every way of arranging three syllables, light (L) or heavy (G) */
+const GANAS = {LGG:"ya",GGG:"ma",GGL:"ta",GLG:"ra",LGL:"ja",GLL:"bha",LLL:"na",LLG:"sa"};
+const GANA_ORDER = ["ya","ma","ta","ra","ja","bha","na","sa"];
+const GANA_SHAPE = Object.fromEntries(Object.entries(GANAS).map(([k,v])=>[v,k]));
+/* yamātārājabhānasalagāḥ: slide a three-syllable window along it and every gaṇa appears once */
+const SUTRA = [["ya","L"],["mā","G"],["tā","G"],["rā","G"],["ja","L"],["bhā","G"],["na","L"],["sa","L"],["la","L"],["gā","G"]];
+
+/* pādas: one pattern string per quarter (cycled). L light, G heavy, x free.
+   yati: syllable counts after which the line pauses. */
+const METERS = [
+  // ---- repeating ----
+  {id:"pramanika", name:"Pramāṇikā", row:"R", n:8, padas:["LGLGLGLG"], note:"Light, heavy, light, heavy: the plainest swing in Sanskrit verse."},
+  {id:"bhujanga", name:"Bhujaṅgaprayāta", row:"R", n:12, padas:["LGGLGGLGGLGG"], note:"“The serpent’s gait”: one light step and two heavy, four times over."},
+  {id:"totaka", name:"Toṭaka", row:"R", n:12, padas:["LLGLLGLLGLLG"], note:"Two light steps and a heavy one, four times. Each line is also exactly sixteen mātrās."},
+  {id:"sragvini", name:"Sragviṇī", row:"R", n:12, padas:["GLGGLGGLGGLG"], note:"Heavy, light, heavy, four times: Bhujaṅgaprayāta’s mirror image."},
+  {id:"tunaka", name:"Tūṇaka", row:"R", n:15, padas:["GLGLGLGLGLGLGLG"], note:"Heavy and light alternate, opening and closing on heavy."},
+  {id:"pancacamara", name:"Pañcacāmara", row:"R", n:16, padas:["LGLGLGLGLGLGLGLG"], note:"Pramāṇikā’s light–heavy swing, carried on for twice as long."},
+  // ---- composed ----
+  {id:"indravajra", name:"Indravajrā", row:"F", n:11, padas:["GGLGGLLGLGG"], note:"Opens on two heavy syllables."},
+  {id:"upendravajra", name:"Upendravajrā", row:"F", n:11, padas:["LGLGGLLGLGG"], note:"Indravajrā with a light first syllable."},
+  {id:"upajati", name:"Upajāti", row:"F", n:11, padas:["GGLGGLLGLGG","LGLGGLLGLGG"], either:true, note:"Any mix of Indravajrā and Upendravajrā lines in one verse. Played here alternating."},
+  {id:"salini", name:"Śālinī", row:"F", n:11, padas:["GGGGGLGGLGG"], yati:[4], note:"Five heavy syllables at the start, pause after the fourth."},
+  {id:"rathoddhata", name:"Rathoddhatā", row:"F", n:11, padas:["GLGLLLGLGLG"], note:"A run of three light syllables in the middle."},
+  {id:"vamsastha", name:"Vaṃśastha", row:"F", n:12, padas:["LGLGGLLGLGLG"], note:"Upendravajrā’s opening, ending in a light–heavy swing."},
+  {id:"drutavilambita", name:"Drutavilambita", row:"F", n:12, padas:["LLLGLLGLLGLG"], note:"“Quick, then slow”: three light syllables lead into steadier steps."},
+  {id:"vasantatilaka", name:"Vasantatilakā", row:"F", n:14, padas:["GGLGLLLGLLGLGG"], note:"“Ornament of spring”: heavy start, a light middle, heavy close."},
+  {id:"malini", name:"Mālinī", row:"F", n:15, padas:["LLLLLLGGGLGGLGG"], yati:[8], note:"Six light syllables race ahead, then the line settles; pause after the eighth."},
+  {id:"sikharini", name:"Śikhariṇī", row:"F", n:17, padas:["LGGGGGLLLLLGGLLLG"], yati:[6], note:"Climbs through heavy syllables, pauses after the sixth, then runs lightly down."},
+  {id:"mandakranta", name:"Mandākrāntā", row:"F", n:17, padas:["GGGGLLLLLGGLGGLGG"], yati:[4,10], note:"“Slow-stepping”: four heavy, five light, pauses after the fourth and tenth."},
+  {id:"prthvi", name:"Pṛthvī", row:"F", n:17, padas:["LGLLLGLGLLLGLGGLG"], yati:[8], note:"Pause after the eighth syllable."},
+  {id:"harini", name:"Hariṇī", row:"F", n:17, padas:["LLLLLGGGGGLGLLGLG"], yati:[6,10], note:"Five light syllables, five heavy; pauses after the sixth and tenth."},
+  {id:"sardula", name:"Śārdūlavikrīḍita", row:"F", n:19, padas:["GGGLLGLGLLLGGGLGGLG"], yati:[12], note:"“The tiger’s play”: a long first span, pause after the twelfth, a short leap to the end."},
+  {id:"sragdhara", name:"Sragdharā", row:"F", n:21, padas:["GGGGLGGLLLLLLGGLGGLGG"], yati:[7,14], note:"Three spans of seven, each with its own pause."},
+  // ---- counted ----
+  {id:"sloka", name:"Śloka", row:"C", n:8, padas:["xxxxLGGx","xxxxLGLx"], note:"The classical Anuṣṭubh. Only syllables 5 to 7 are set: light–heavy–heavy in odd quarters, light–heavy–light in even ones. Poets also allow a few variant forms."},
+  {id:"vanustubh", name:"Vedic Anuṣṭubh", row:"C", n:8, vedic:true, padas:["xxxxxxxx"], note:"Four quarters of eight. In Vedic recitation the accents (svaras) shape the sound more than syllable weight."},
+  {id:"gayatri", name:"Gāyatrī", row:"C", n:8, vedic:true, padas:["xxxxxxxx"], verse:3, note:"Three quarters of eight syllables: twenty-four in all."},
+  {id:"vtristubh", name:"Vedic Triṣṭubh", row:"C", n:11, vedic:true, padas:["xxxxxxxxxxx"], note:"Four quarters of eleven, the parent of the classical Indravajrā family."},
+  {id:"vjagati", name:"Vedic Jagatī", row:"C", n:12, vedic:true, padas:["xxxxxxxxxxxx"], note:"Four quarters of twelve."}
+];
+/* metres that count time (mātrās), not syllables */
+const MATRA = [
+  {id:"padakulaka", name:"Pādākulaka", padas:[16,16,16,16], group:4, note:"Sixteen mātrās to a quarter, felt in four groups of four. Any mix of light and heavy syllables may fill them."},
+  {id:"arya", name:"Āryā", padas:[12,18,12,15], group:4, halves:true, note:"Quarters of 12, 18, 12 and 15 mātrās, felt in groups of four across each half-verse. The finer rules on which groups may take which shapes are left out here."}
+];
+METERS.forEach(m => { m.verse = m.verse || 4; m.yati = m.yati || []; });
+
+function ganaSplit(p){
+  const out=[];
+  for (let i=0;i<p.length;i+=3){
+    const c=p.slice(i,i+3);
+    if (c.length===3) out.push({s:c, g: c.includes("x") ? "·" : GANAS[c]});
+    else for (const ch of c) out.push({s:ch, g: ch==="L"?"la":ch==="G"?"ga":"·"});
+  }
+  return out;
+}
+const matras = w => w.reduce((a,c)=>a+(c==="G"?2:1),0);
+
+/* ================= scanner ================= */
+const DEV = /[ऀ-ॿ]/;
+const IASTMARK = /[āīūṛṝḷḹṃṁḥṅñṭḍṇśṣēō̥̄]/i;
+
+function tokDevanagari(s){
+  const T=[]; const cp=c=>c.codePointAt(0);
+  const LONGM=new Set([0x93E,0x940,0x942,0x944,0x946,0x947,0x948,0x949,0x94A,0x94B,0x94C,0x945,0x963]);
+  const SHORTM=new Set([0x93F,0x941,0x943,0x962]);
+  const LONGV=new Set([0x906,0x908,0x90A,0x960,0x961,0x90E,0x90F,0x910,0x912,0x913,0x914,0x90D,0x911]);
+  const SHORTV=new Set([0x905,0x907,0x909,0x90B,0x90C,0x904]);
+  const chars=[...s];
+  for (let i=0;i<chars.length;i++){
+    const c=chars[i], k=cp(c);
+    const isCons = (k>=0x915&&k<=0x939)||(k>=0x958&&k<=0x95F)||(k>=0x978&&k<=0x97F);
+    if (isCons){
+      let src=c;
+      while (i+1<chars.length && cp(chars[i+1])===0x93C){ src+=chars[++i]; }
+      if (i+1<chars.length && cp(chars[i+1])===0x94D){ src+=chars[++i]; T.push({t:"C",s:src,n:1}); continue; }
+      T.push({t:"C",s:src,n:1});
+      if (i+1<chars.length){
+        const k2=cp(chars[i+1]);
+        if (LONGM.has(k2)){ T.push({t:"V",s:chars[++i],long:true}); continue; }
+        if (SHORTM.has(k2)){ T.push({t:"V",s:chars[++i],long:false}); continue; }
+      }
+      T.push({t:"V",s:"",long:false});
+      continue;
+    }
+    if (LONGV.has(k)){ T.push({t:"V",s:c,long:true}); continue; }
+    if (SHORTV.has(k)){ T.push({t:"V",s:c,long:false}); continue; }
+    if (k===0x950){ T.push({t:"V",s:c,long:true}); continue; }
+    if (k===0x902){ T.push({t:"M",s:c}); continue; }
+    if (k===0x903){ T.push({t:"H",s:c}); continue; }
+    // candrabindu, accents, avagraha, nukta strays: display only
+    if (k===0x901||k===0x93D||(k>=0x951&&k<=0x954)||(k>=0x1CD0&&k<=0x1CFF)||(k>=0xA8E0&&k<=0xA8FF)){ T.push({t:"D",s:c}); continue; }
+    // anything else (space, punctuation) ignored for weight
+  }
+  return T;
+}
+
+/* Roman: IAST (with diacritics) or plain letters (Harvard-Kyoto / ITRANS-style) */
+function tokRoman(s, iast){
+  s = s.normalize("NFC");
+  if (iast){
+    s = s.toLowerCase()
+      .replace(/r̥̄|ṝ/g,"ṝ").replace(/r̥/g,"ṛ").replace(/l̥̄/g,"ḹ").replace(/l̥/g,"ḷ")
+      .replace(/ē/g,"e").replace(/ō/g,"o").replace(/ṁ/g,"ṃ").replace(/m̐/g,"").replace(/[̀-ͯ]/g,"");
+  }
+  const T=[]; let i=0;
+  const VOW = iast
+    ? [["ai",1],["au",1],["aa",1],["ii",1],["uu",1],["ā",1],["ī",1],["ū",1],["ṝ",1],["ḹ",1],["e",1],["o",1],["a",0],["i",0],["u",0],["ṛ",0],["ḷ",0]]
+    : [["RRI",1],["R^I",1],["RRi",0],["R^i",0],["LLI",1],["LLi",0],["L^i",0],["ai",1],["au",1],["aa",1],["ii",1],["ee",1],["uu",1],["oo",1],["A",1],["I",1],["U",1],["E",1],["O",1],["e",1],["o",1],["a",0],["i",0],["u",0]];
+  const ASP = iast ? /^(kh|gh|ch|jh|ṭh|ḍh|th|dh|ph|bh|sh|ṣh|śh)/ : /^(chh|Chh|kh|gh|ch|Ch|jh|Th|Dh|th|dh|ph|bh|shh|sh|Sh|~N|~n|\.D|\.Dh)/;
+  const wordStart = idx => idx===0 || /[\s\-|,;:.!?'"()\[\]]/.test(s[idx-1]);
+  while (i<s.length){
+    const rest=s.slice(i), ch=s[i];
+    if (/[\s\-|,;:!?"()\[\]0-9_*…—–'’‘]/.test(ch)){ i++; continue; }
+    if (!iast){
+      if (rest.startsWith(".m")||rest.startsWith(".n")){ T.push({t:"M",s:rest.slice(0,2)}); i+=2; continue; }
+      if (rest.startsWith(".h")){ T.push({t:"H",s:".h"}); i+=2; continue; }
+      if (rest.startsWith(".N")){ T.push({t:"D",s:".N"}); i+=2; continue; }
+      const afterV = T.length && T[T.length-1].t==="V" && !wordStart(i);
+      if (ch==="M" && afterV){ T.push({t:"M",s:"M"}); i++; continue; }
+      if (ch==="H" && afterV){ T.push({t:"H",s:"H"}); i++; continue; }
+      if (ch==="."){ i++; continue; }
+    } else {
+      if (ch==="ṃ"){ T.push({t:"M",s:ch}); i++; continue; }
+      if (ch==="ḥ"){ T.push({t:"H",s:ch}); i++; continue; }
+      if (ch==="."){ i++; continue; }
+    }
+    let v=null;
+    for (const [p,l] of VOW){ if (rest.startsWith(p)){ v=[p,l]; break; } }
+    if (v){
+      let long=!!v[1];
+      // plain letters: a capital vowel opening an otherwise lower-case word is sentence case, not length
+      if (!iast && /^[AIUEO]$/.test(v[0]) && wordStart(i)){
+        const w = rest.match(/^[A-Za-z~^.]+/)[0];
+        if (!/[A-Z]/.test(w.slice(1)) && /^[AIU]$/.test(v[0])) long=false;
+      }
+      T.push({t:"V",s:v[0],long}); i+=v[0].length; continue;
+    }
+    const a = rest.match(ASP);
+    if (a){ T.push({t:"C",s:a[0],n:1}); i+=a[0].length; continue; }
+    if (!iast && ch==="x"){ T.push({t:"C",s:"x",n:2}); i++; continue; }
+    if (/[a-zA-Zṅñṭḍṇśṣ~^]/.test(ch)){ if (ch!=="~"&&ch!=="^") T.push({t:"C",s:ch,n:1}); i++; continue; }
+    i++;
+  }
+  return T;
+}
+
+function syllabify(T, aksara){
+  const S=[]; let pend=[]; let lead=[];
+  for (const tok of T){
+    if (tok.t==="C"){ pend.push(tok); continue; }
+    if (tok.t==="D"){ (pend.length? pend : (S.length? S[S.length-1].coda : lead)).push(tok); continue; }
+    if (tok.t==="M"||tok.t==="H"){
+      if (S.length){ const last=S[S.length-1]; pend.forEach(p=>last.coda.push(p)); pend=[]; last.coda.push(tok); last.heavy=true; }
+      continue;
+    }
+    // vowel
+    let onset=pend;
+    if (S.length && pend.length){
+      const k = pend.reduce((a,p)=>a+(p.n||1),0);
+      if (k>=2){ S[S.length-1].heavy=true; const first=pend[0]; if (!aksara && (first.n||1)<2){ S[S.length-1].coda.push(first); onset=pend.slice(1); } }
+    }
+    S.push({onset:(S.length?[]:lead).concat(onset), v:tok, coda:[], heavy:tok.long});
+    pend=[];
+  }
+  if (S.length && pend.length){ const last=S[S.length-1]; pend.forEach(p=>last.coda.push(p)); last.heavy=true; last.closedEnd=true; }
+  return S.map(x=>({txt:[...x.onset,x.v,...x.coda].map(t=>t.s).join(""), w:x.heavy?"G":"L"}));
+}
+
+/* split the text into lines (newlines and daṇḍas), then syllables */
+function scanText(text){
+  const raw = text.replace(/[०-९]+/g," ").replace(/\|\|/g,"\n").replace(/[|।॥]/g,"\n");
+  const lines = raw.split(/\n+/).map(l=>l.trim()).filter(l=>l && /[A-Za-zऀ-ॿÀ-ɏḀ-ỿ]/.test(l));
+  const script = DEV.test(text) ? "dev" : IASTMARK.test(text) ? "iast" : "plain";
+  const out = lines.map(l=>{
+    const T = script==="dev" ? tokDevanagari(l) : tokRoman(l, script==="iast");
+    return {src:l, syl:syllabify(T, script==="dev")};
+  }).filter(l=>l.syl.length);
+  let warn="";
+  if (script==="plain"){
+    const anyLong = out.some(l=>l.syl.some(s=>/aa|ii|uu|ee|oo|[AIUEO]|e|o/.test(s.txt)));
+    warn = "Plain letters can’t show long vowels unless you double them (aa, ii, uu) or use capitals (A, I, U). Without that, every a, i and u is read as short.";
+    if (anyLong) warn = "Read as plain letters: aa/A = ā, ii/I = ī, uu/U = ū; e and o are always long.";
+  }
+  return {lines:out, script, warn};
+}
+
+/* compare a scanned verse with every metre */
+function matchAll(lines){
+  const res=[];
+  for (const m of METERS){
+    let agree=0, total=0, fixed=0, padaIdx=0, bad=0;
+    for (const ln of lines){
+      const w=ln.syl.map(s=>s.w);
+      if (w.length % m.n !== 0){ total += Math.max(w.length, m.n); bad++; continue; }
+      for (let c=0;c<w.length;c+=m.n){
+        const alts = m.either ? m.padas : [m.padas[padaIdx % m.padas.length]];
+        let best=-1, bestFixed=0;
+        for (const p of alts){
+          let a=0,f=0;
+          for (let j=0;j<m.n;j++){
+            const want=p[j], got=w[c+j];
+            if (want==="x"){ a++; continue; }
+            f++;
+            if (j===m.n-1 || want===got) a++;
+          }
+          if (a>best){ best=a; bestFixed=f; }
+        }
+        agree+=best; total+=m.n; fixed+=bestFixed; padaIdx++;
+      }
+    }
+    if (!total) continue;
+    const raw=agree/total;
+    const ceil = m.vedic ? 0.85 : m.id==="sloka" ? 0.97 : 1;
+    let s = raw*ceil;
+    if (m.vedic && m.verse===3 && padaIdx%3!==0) s-=0.01;
+    if (m.vedic && m.verse===4 && padaIdx%4!==0 && padaIdx%3===0) s-=0.01;
+    res.push({m, raw, agree, total, padas:padaIdx, bad, score:s, kind:"vrtta"});
+  }
+  for (const m of MATRA){
+    let ok=0;
+    const mts = lines.map(ln=>matras(ln.syl.map(s=>s.w)));
+    if (m.id==="padakulaka"){
+      mts.forEach(mt=>{ if (mt>=15 && (mt%16<=1 || 16-(mt%16)<=1)) ok++; });
+    } else {
+      const forms=[[30,27],[12,18,12,15]];
+      ok = Math.max(...forms.map(f=>mts.filter((mt,i)=>Math.abs(mt-f[i%f.length])<=1).length));
+    }
+    const raw=ok/lines.length;
+    res.push({m, raw, agree:ok, total:lines.length, score:raw*(m.id==="arya"?0.86:0.9), kind:"matra"});
+  }
+  res.sort((a,b)=>(b.score-a.score) || ((b.m.n||0)-(a.m.n||0)));
+  return res;
+}
+
+if (typeof module!=="undefined") module.exports={CLASSES,ROWS,GANAS,GANA_ORDER,SUTRA,METERS,MATRA,ganaSplit,matras,scanText,matchAll};
+
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const SVGNS = "http://www.w3.org/2000/svg";
+const el = (tag, cls, txt) => { const e=document.createElement(tag); if (cls) e.className=cls; if (txt!=null) e.textContent=txt; return e; };
+const SYM = {L:"◡", G:"—", x:"×"};
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>';
+const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+function setTheme(t){
+  root.setAttribute("data-theme", t);
+  $("themeBtn").innerHTML = t==="dark" ? SUN : MOON;
+  $("themeBtn").setAttribute("aria-label", t==="dark" ? "Switch to light mode" : "Switch to dark mode");
+  try{ localStorage.setItem("chandas-theme", t); }catch(e){}
+}
+let saved=null; try{ saved=localStorage.getItem("chandas-theme"); }catch(e){}
+setTheme(saved==="light" ? "light" : "dark");
+$("themeBtn").addEventListener("click", () => setTheme(root.getAttribute("data-theme")==="dark" ? "light" : "dark"));
+
+$("nMet").textContent = METERS.length + MATRA.length;
+
+/* ---------- state ---------- */
+const st = { sel:"bhujanga", bpm:240, voice:"mridangam", pulses:false, rest:true };
+let custom = null;   // verse built from the finder
+let V = null;        // the verse now shown
+
+/* ---------- building a verse ---------- */
+function classOf(n){ return CLASSES.find(c=>c.n===n); }
+function verseFromMeter(m){
+  const padas=[];
+  for (let p=0;p<m.verse;p++){
+    const pat = m.padas[p % m.padas.length];
+    const gs = ganaSplit(pat); const units=[]; let gi=0, pos=0;
+    gs.forEach((g,k)=>{ for (const ch of g.s){ units.push({w:ch, dur:1+(ch==="G"), gi:k, gname:g.g, yatiAfter:m.yati.includes(pos+1) && pos+1<m.n}); pos++; } });
+    padas.push({units, groups:gs.map(g=>g.g)});
+  }
+  const c=classOf(m.n);
+  return { kind:"vrtta", title:m.name, id:m.id,
+    alias: `${c ? c.name+" class" : ""} · ${m.n} syllables a pāda${m.verse===3?" · three pādas":""}`,
+    note:m.note, m };
+}
+function verseFromMatra(m){
+  const padas=[]; let acc=0;
+  m.padas.forEach((n,pi)=>{
+    if (!m.halves || pi%2===0) acc=0;
+    const units=[];
+    for (let i=0;i<n;i++){ const g=(acc+i)%m.group===0; units.push({w:g?"A":"m", dur:1, gi:Math.floor((acc+i)/m.group), gname:"", yatiAfter:false}); }
+    acc+=n; padas.push({units, groups:null});
+  });
+  return { kind:"matra", title:m.name, id:m.id, alias:`counts time · ${m.padas.join(" · ")} mātrās`, note:m.note, m, padas };
+}
+function buildVerse(){
+  if (st.sel==="custom" && custom) return custom;
+  const m = METERS.find(x=>x.id===st.sel);
+  if (m){ const v=verseFromMeter(m); v.padas=v.padas||[]; return Object.assign(v,{padas:verseFromMeterPadas(m)}); }
+  const mm = MATRA.find(x=>x.id===st.sel);
+  return verseFromMatra(mm);
+}
+function verseFromMeterPadas(m){
+  const out=[];
+  for (let p=0;p<m.verse;p++){
+    const pat = m.padas[p % m.padas.length];
+    const gs = ganaSplit(pat); const units=[]; let pos=0;
+    gs.forEach((g,k)=>{ for (const ch of g.s){ units.push({w:ch, dur:ch==="G"?2:1, gi:k, gname:g.g, yatiAfter:m.yati.includes(pos+1)}); pos++; } });
+    out.push({units, groups:gs.map(g=>g.g)});
+  }
+  return out;
+}
+
+/* ---------- read panel ---------- */
+function renderRead(){
+  $("ttl").textContent = V.title;
+  $("alias").textContent = V.alias;
+  const f=$("formula");
+  if (V.kind==="matra"){
+    f.innerHTML = `<b>${V.padas.map(p=>p.units.length).join(" + ")}</b> = ${V.padas.reduce((a,p)=>a+p.units.length,0)} mātrās a verse<br>felt in groups of ${V.m.group}; any syllables may fill them`;
+  } else {
+    const p0=V.padas[0];
+    const nL=p0.units.filter(u=>u.w==="L").length, nG=p0.units.filter(u=>u.w==="G").length, nx=p0.units.filter(u=>u.w==="x").length;
+    const mt=p0.units.reduce((a,u)=>a+u.dur,0);
+    const gn = V.padas.map(p=>p.groups ? p.groups.join(" ") : "").filter((v,i,a)=>a.indexOf(v)===i);
+    const yat = p0.units.map((u,i)=>u.yatiAfter?i+1:0).filter(Boolean);
+    f.innerHTML = `Gaṇas <b>${gn.join("</b> / <b>")}</b><br>` +
+      (nx ? `${nx} free, ${nL} light, ${nG} heavy in the first pāda` : `${nL} light + ${nG} heavy = <b>${mt}</b> mātrās a pāda`) +
+      `<br>${yat.length ? "Yati after syllable "+yat.join(" and ") : "No fixed yati"}`;
+  }
+  const k=$("kline"); k.innerHTML=""; kEls=[];
+  const p0=V.padas[0];
+  p0.units.forEach((u,i)=>{
+    if (i && V.kind==="vrtta" && u.gi!==p0.units[i-1].gi) k.appendChild(el("span","gap"));
+    if (i && V.kind==="matra" && u.w==="A") k.appendChild(el("span","gap"));
+    const s=el("span", u.w==="G"?"G":"", u.txt ? u.txt : u.w==="G" ? "tā" : u.w==="A" ? "ta" : u.w==="m" ? "·" : "ta");
+    k.appendChild(s); kEls.push(s);
+    if (u.yatiAfter) k.appendChild(el("span","yt","‖"));
+  });
+  k.classList.toggle("long", p0.units.length>16);
+  $("note").textContent = V.note || "";
+  setNow(0,0);
+}
+let kEls=[];
+function unitLabel(u){
+  return u.w==="L" ? "Laghu ◡" : u.w==="G" ? "Guru —" : u.w==="x" ? "Free ×" : u.w==="A" ? "Group starts" : "Mātrā";
+}
+function setNow(pi,ui){
+  const u=V.padas[pi].units[ui];
+  $("nowN").textContent = ui+1;
+  $("nowG").textContent = u.txt ? `${u.txt} · ${unitLabel(u)}` : unitLabel(u);
+  const parts=[`pāda ${pi+1} of ${V.padas.length}`];
+  if (V.kind!=="matra" && u.gname && u.gname!=="·") parts.push(u.gname.length<=3 ? `gaṇa ${u.gname}` : u.gname);
+  if (V.kind==="matra") parts.push(`group ${u.gi+1}`);
+  $("nowA").textContent = parts.join(" · ");
+}
+
+/* ---------- wheel ---------- */
+let segs=[];
+function arc(cx,cy,r1,r2,a0,a1){
+  const p=(r,a)=>[cx+r*Math.cos(a), cy+r*Math.sin(a)];
+  const large = (a1-a0)>Math.PI?1:0;
+  const [x1,y1]=p(r2,a0),[x2,y2]=p(r2,a1),[x3,y3]=p(r1,a1),[x4,y4]=p(r1,a0);
+  return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r2} ${r2} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}L${x3.toFixed(2)} ${y3.toFixed(2)}A${r1} ${r1} 0 ${large} 0 ${x4.toFixed(2)} ${y4.toFixed(2)}Z`;
+}
+function colOf(w){ return w==="L"?"var(--laghu)":w==="G"?"var(--guru)":w==="x"?"var(--free)":w==="A"?"var(--free)":"var(--rule)"; }
+function renderWheel(){
+  const s=$("wheel"); s.innerHTML=""; segs=[];
+  const GAP=1.2;
+  const tot = V.padas.reduce((a,p)=>a+p.units.reduce((b,u)=>b+u.dur,0),0) + GAP*V.padas.length;
+  const many = V.padas.reduce((a,p)=>a+p.units.length,0) > 70;
+  let cum=0; const cx=150, cy=150;
+  const A = x => -Math.PI/2 + x/tot*2*Math.PI;
+  V.padas.forEach((p,pi)=>{
+    const a0=A(cum);
+    // pāda start dot
+    const d=document.createElementNS(SVGNS,"circle");
+    d.setAttribute("cx",cx+140*Math.cos(a0+.02)); d.setAttribute("cy",cy+140*Math.sin(a0+.02)); d.setAttribute("r", pi===0?5:3.6);
+    d.setAttribute("fill","var(--samam)"); s.appendChild(d);
+    p.units.forEach((u,ui)=>{
+      const b0=A(cum), b1=A(cum+u.dur)-(many?.006:.012);
+      const path=document.createElementNS(SVGNS,"path");
+      const r2 = u.w==="G" ? 130 : u.w==="A" ? 128 : 124;
+      path.setAttribute("d", arc(cx,cy,96,r2,b0,b1));
+      const base = colOf(u.w);
+      path.setAttribute("fill", base); path.setAttribute("opacity", u.w==="m"?".9":".85");
+      s.appendChild(path); segs.push({pi,ui,p:path,base});
+      cum+=u.dur;
+      if (u.yatiAfter){
+        const a=A(cum)-(many?.003:.006), l=document.createElementNS(SVGNS,"line");
+        l.setAttribute("x1",cx+90*Math.cos(a)); l.setAttribute("y1",cy+90*Math.sin(a));
+        l.setAttribute("x2",cx+136*Math.cos(a)); l.setAttribute("y2",cy+136*Math.sin(a));
+        l.setAttribute("stroke","var(--samam)"); l.setAttribute("stroke-width","2"); l.setAttribute("stroke-linecap","round");
+        s.appendChild(l);
+      }
+    });
+    // pāda number
+    const mid=A(cum - p.units.reduce((b,u)=>b+u.dur,0)/2), t=document.createElementNS(SVGNS,"text");
+    t.setAttribute("x",cx+80*Math.cos(mid)); t.setAttribute("y",cy+80*Math.sin(mid)+4);
+    t.setAttribute("text-anchor","middle"); t.setAttribute("font-size","11"); t.setAttribute("fill","var(--muted)");
+    t.setAttribute("font-family","Source Sans 3, sans-serif"); t.textContent = ["i","ii","iii","iv","v","vi"][pi]||pi+1;
+    s.appendChild(t);
+    cum+=GAP;
+  });
+  const big=document.createElementNS(SVGNS,"text");
+  big.setAttribute("x",cx); big.setAttribute("y",cy+4); big.setAttribute("text-anchor","middle");
+  big.setAttribute("font-size","34"); big.setAttribute("fill","var(--ink)"); big.setAttribute("font-family","EB Garamond, Noto Serif Devanagari, serif");
+  big.setAttribute("id","wBig"); s.appendChild(big);
+  const sm=document.createElementNS(SVGNS,"text");
+  sm.setAttribute("x",cx); sm.setAttribute("y",cy+26); sm.setAttribute("text-anchor","middle");
+  sm.setAttribute("font-size","11"); sm.setAttribute("fill","var(--muted)"); sm.setAttribute("font-family","Source Sans 3, sans-serif");
+  sm.setAttribute("letter-spacing","1.2"); sm.setAttribute("id","wSm"); s.appendChild(sm);
+  wheelCentre(null);
+}
+function wheelCentre(u){
+  const b=$("wBig"), s=$("wSm"); if (!b) return;
+  if (!u){ b.textContent = V.kind==="matra" ? V.padas.reduce((a,p)=>a+p.units.length,0) : V.padas.reduce((a,p)=>a+p.units.length,0);
+    s.textContent = V.kind==="matra" ? "MĀTRĀS A VERSE" : "SYLLABLES A VERSE"; return; }
+  b.textContent = u.txt || (u.w==="G"?"—":u.w==="L"?"◡":u.w==="x"?"×":u.w==="A"?"●":"·");
+  s.textContent = u.w==="G"?"GURU · 2":u.w==="L"?"LAGHU · 1":u.w==="x"?"FREE":"MĀTRĀ";
+}
+
+/* ---------- the verse laid out ---------- */
+let blkEls=[];
+function renderPadas(){
+  const box=$("padas"); box.innerHTML=""; blkEls=[];
+  const maxM = Math.max(...V.padas.map(p=>p.units.reduce((a,u)=>a+u.dur,0)));
+  V.padas.forEach((p,pi)=>{
+    const row=el("div","prow"); row.appendChild(el("span","pl","Pāda "+(pi+1)));
+    const pin=el("div","pin"); const tot=p.units.reduce((a,u)=>a+u.dur,0);
+    pin.style.width = (tot/maxM*100).toFixed(2)+"%";
+    blkEls[pi]=[];
+    let grp=null, gcur=-1;
+    p.units.forEach((u,ui)=>{
+      if (u.gi!==gcur){
+        gcur=u.gi; grp=el("div","grp"); grp._d=0; const bl=el("div","bl"); grp.appendChild(bl);
+        if (V.kind==="vrtta"){ grp.appendChild(el("span","gn", u.gname==="·" ? "" : u.gname)); }
+        pin.appendChild(grp);
+      }
+      const b=el("div","blk "+u.w+(u.txt?" txt":""));
+      b.style.flex = u.dur+" 1 0";
+      if (u.txt){ b.textContent=u.txt; b.title=unitLabel(u); }
+      else { const s=el("span","sym", V.kind==="matra" ? "" : SYM[u.w]); b.appendChild(s); }
+      grp.firstChild.appendChild(b); grp._d+=u.dur; grp.style.flex = grp._d+" 1 0";
+      blkEls[pi][ui]=b;
+      if (u.yatiAfter){ const y=el("div","yb"); y.title="yati"; pin.appendChild(y); gcur=-2; }
+    });
+    row.appendChild(pin); box.appendChild(row);
+  });
+}
+
+function render(){
+  V = buildVerse();
+  renderRead(); renderWheel(); renderPadas(); renderGridSel();
+}
+
+/* ---------- matrix ---------- */
+function miniShape(pat){
+  const units=[...pat]; const tot=units.reduce((a,c)=>a+(c==="G"?2:1),0);
+  const W=100, gap=1.2, u=(W-gap*(units.length-1))/tot;
+  let x=0, s="";
+  for (const c of units){
+    const w=(c==="G"?2:1)*u;
+    s+=`<rect x="${x.toFixed(2)}" y="${c==="G"?0:1.5}" width="${w.toFixed(2)}" height="${c==="G"?6:3}" rx="1" fill="${colOf(c)}"${c==="x"?' opacity=".6"':''}/>`;
+    x+=w+gap;
+  }
+  return `<svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
+}
+const ORDER=[]; // reading order of metre ids
+function renderGrid(){
+  const t=$("grid"); t.innerHTML="";
+  const th=document.createElement("thead"), tr=document.createElement("tr");
+  tr.appendChild(Object.assign(document.createElement("th"),{innerHTML:'<span class="cg">syllables a pāda</span>'}));
+  ROWS.forEach(r=>{ const h=document.createElement("th"); h.innerHTML=`<span class="cn">${r.name}</span><span class="cg">${r.gloss}</span>`; tr.appendChild(h); });
+  th.appendChild(tr); t.appendChild(th);
+  const tb=document.createElement("tbody");
+  CLASSES.forEach(c=>{
+    const r=document.createElement("tr");
+    const h=document.createElement("th");
+    h.innerHTML=`<span class="rn">${c.n}</span> <span class="rc">${c.name}</span><span class="rs">${(2**c.n).toLocaleString("en-GB")} shapes</span>`;
+    r.appendChild(h);
+    ROWS.forEach(rw=>{
+      const td=document.createElement("td"); const cell=el("div","cell");
+      METERS.filter(m=>m.n===c.n && m.row===rw.id).forEach(m=>{
+        const b=el("button","mt"); b.type="button"; b.dataset.id=m.id;
+        b.innerHTML=`<span class="nm">${({bhujanga:"Bhujaṅga&shy;prayāta",sardula:"Śārdūla&shy;vikrīḍita",drutavilambita:"Druta&shy;vilambita",mandakranta:"Mandā&shy;krāntā",vasantatilaka:"Vasanta&shy;tilakā",pancacamara:"Pañca&shy;cāmara",upendravajra:"Upendra&shy;vajrā"})[m.id]||m.name}</span>${miniShape(m.padas[0])}`;
+        b.setAttribute("aria-label", `${m.name}, ${m.n} syllables`);
+        b.addEventListener("click",()=>choose(m.id,true));
+        cell.appendChild(b); ORDER.push(m.id);
+      });
+      td.appendChild(cell); r.appendChild(td);
+    });
+    tb.appendChild(r);
+  });
+  t.appendChild(tb);
+  const by=$("beyond");
+  MATRA.forEach(m=>{ const b=el("button","chip",m.name); b.type="button"; b.dataset.id=m.id; b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",()=>choose(m.id,true)); by.appendChild(b); ORDER.push(m.id); });
+}
+function renderGridSel(){
+  document.querySelectorAll(".mt").forEach(b=>b.classList.toggle("cur", b.dataset.id===st.sel));
+  document.querySelectorAll("#beyond .chip").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.id===st.sel)));
+}
+function choose(id, andPlay){
+  const was=playing; if (playing) stop();
+  st.sel=id; render();
+  if (andPlay || was) start();
+}
+
+/* ---------- gaṇa sūtra ---------- */
+let sEls=[];
+function renderSutra(){
+  const sl=$("sline"); SUTRA.forEach(([s,w])=>{ const d=el("div","ss "+w); d.innerHTML=`<b>${s}</b><i>${SYM[w]}</i>`; sl.appendChild(d); sEls.push(d); });
+  const gb=$("gbtns");
+  GANA_ORDER.forEach((g,i)=>{
+    const shape=Object.keys(GANAS).find(k=>GANAS[k]===g);
+    const b=el("button","gb"); b.type="button";
+    b.innerHTML=`<b>${g}</b><span>${[...shape].map(c=>`<span style="color:${colOf(c)}">${SYM[c]}</span>`).join("")}</span>`;
+    b.setAttribute("aria-label",`${g} gaṇa: ${[...shape].map(c=>c==="L"?"light":"heavy").join(", ")}`);
+    b.addEventListener("click",()=>{
+      document.querySelectorAll(".gb").forEach(x=>x.classList.toggle("on",x===b));
+      sEls.forEach((e,k)=>e.classList.toggle("in", k>=i && k<i+3));
+      playOnce([...shape]);
+    });
+    gb.appendChild(b);
+  });
+}
+
+/* ---------- audio ---------- */
+
+let ac=null, nb=null, keepAlive=null, OUT=null;
+/* iPhone / iPad: Web Audio is silenced by the mute switch and stays locked until a tap.
+   Fixes: ask for the "playback" audio session where supported, keep a silent media
+   element looping (which moves Safari onto the media channel), and play an empty
+   buffer inside the first tap to unlock the context. */
+function silentWavURL(){
+  const rate=8000, n=rate/2, buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+  const w=(o,str)=>{ for (let i=0;i<str.length;i++) v.setUint8(o+i,str.charCodeAt(i)); };
+  w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true);
+  v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,rate,true); v.setUint32(28,rate*2,true);
+  v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+}
+function unlockIOS(){
+  try{ if (navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+  try{
+    if (!keepAlive){ keepAlive = document.createElement("audio"); keepAlive.src = silentWavURL(); keepAlive.loop = true;
+      keepAlive.setAttribute("playsinline",""); keepAlive.preload = "auto"; }
+    const p = keepAlive.play(); if (p && p.catch) p.catch(()=>{});
+  }catch(e){}
+  try{ const b=ac.createBuffer(1,1,22050), s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(0); }catch(e){}
+}
+function audio(){
+  if (!ac){ const A=window.AudioContext||window.webkitAudioContext; if (!A) return null; ac=new A();
+    nb=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate); const d=nb.getChannelData(0); for (let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  unlockIOS();
+  if (ac.state!=="running") { const r = ac.resume(); if (r && r.catch) r.catch(()=>{}); }
+  loadVoice();
+  return ac;
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && ac && playing){ try{ ac.resume(); if (keepAlive) keepAlive.play().catch(()=>{}); }catch(e){} }
+});
+
+
+function noise(t,f,q,dur,g){ const s=ac.createBufferSource(); s.buffer=nb; const bp=ac.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=f; bp.Q.value=q;
+  const G=ac.createGain(); G.gain.setValueAtTime(g,t); G.gain.exponentialRampToValueAtTime(.001,t+dur); s.connect(bp).connect(G).connect(OUT||ac.destination); s.start(t); s.stop(t+dur+.02); }
+function tone(t,f,dur,g,type="sine",f2){ const o=ac.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); if (f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  const G=ac.createGain(); G.gain.setValueAtTime(g,t); G.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(G).connect(OUT||ac.destination); o.start(t); o.stop(t+dur+.02); }
+/* Mridangam, synthesised as in Samam: an open, ringing right-head stroke for a guru,
+   a short muted stroke for a laghu, and the deep left-head "thom" under the first syllable of a pāda. */
+function ring(t,f0,len,g){
+  const out=OUT||ac.destination, bus=ac.createGain(); bus.gain.value=g; bus.connect(out);
+  [[1,.42,1],[2,.26,.7],[3,.16,.48],[4,.09,.3],[5,.05,.2]].forEach(([h,a,d])=>{
+    const o=ac.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(f0*h*1.012,t); o.frequency.exponentialRampToValueAtTime(f0*h,t+.04);
+    const G=ac.createGain(); G.gain.setValueAtTime(0,t); G.gain.linearRampToValueAtTime(a,t+.004);
+    G.gain.exponentialRampToValueAtTime(.0008,t+d*len); o.connect(G).connect(bus); o.start(t); o.stop(t+d*len+.03);
+  });
+  const s=ac.createBufferSource(); s.buffer=nb; const bp=ac.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2600; bp.Q.value=.9;
+  const sg=ac.createGain(); sg.gain.setValueAtTime(.25,t); sg.gain.exponentialRampToValueAtTime(.001,t+.025);
+  s.connect(bp).connect(sg).connect(bus); s.start(t); s.stop(t+.04);
+}
+function thom(t,g){
+  const out=OUT||ac.destination, b=ac.createOscillator(); b.type="sine";
+  b.frequency.setValueAtTime(118,t); b.frequency.exponentialRampToValueAtTime(76,t+.28);
+  const bg=ac.createGain(); bg.gain.setValueAtTime(0,t); bg.gain.linearRampToValueAtTime(g,t+.006);
+  bg.gain.exponentialRampToValueAtTime(.0008,t+.42); b.connect(bg).connect(out); b.start(t); b.stop(t+.45);
+}
+function wood(t,f,g){
+  const out=OUT||ac.destination, o=ac.createOscillator(); o.type="sine";
+  o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*.92,t+.05);
+  const G=ac.createGain(); G.gain.setValueAtTime(0,t); G.gain.linearRampToValueAtTime(g,t+.002); G.gain.exponentialRampToValueAtTime(.0008,t+.06);
+  o.connect(G).connect(out); o.start(t); o.stop(t+.08);
+  noise(t,f*2.2,4,.012,g*.25);
+}
+/* Cymbals, imagined as Sambandar's golden poṟṟāḷam. Gold is dense and soft, so a gold
+   plate rings lower and quieter, and settles sooner, than a brass jālra. Built low: a warm
+   fundamental, a few faint inharmonic partials, the two plates a breath apart in pitch so
+   they sway slowly against each other, everything above ~1.5 kHz filtered away, and played close,
+   as small hands would, with only a little room around it. Heavy syllables ring open; light syllables are a muted touch. */
+let hall=null;
+function reverb(){
+  if (hall) return hall;
+  const len=Math.floor(ac.sampleRate*.7), b=ac.createBuffer(2,len,ac.sampleRate);
+  for (let c=0;c<2;c++){ const d=b.getChannelData(c); for (let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4); }
+  const cv=ac.createConvolver(); cv.buffer=b;
+  const lp=ac.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1400;
+  const g=ac.createGain(); g.gain.value=.35;
+  cv.connect(lp).connect(g).connect(ac.destination);
+  hall=cv; return hall;
+}
+const GOLD=262;
+function cymBus(g,wet){
+  const bus=ac.createGain(); bus.gain.value=g;
+  const lp=ac.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1900; lp.Q.value=.3;
+  const lp2=ac.createBiquadFilter(); lp2.type="lowpass"; lp2.frequency.value=2400; lp2.Q.value=.3;
+  bus.connect(lp).connect(lp2); lp2.connect(OUT||ac.destination);
+  const s=ac.createGain(); s.gain.value=wet; lp2.connect(s).connect(reverb());
+  return bus;
+}
+/* small hands: each stroke a little different in strength, and a soft touch of contact as the plates meet */
+const hand = g => g*(0.9+Math.random()*0.18);
+function touch(bus,t,a){
+  const s=ac.createBufferSource(); s.buffer=nb; const bp=ac.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1300; bp.Q.value=.8;
+  const G=ac.createGain(); G.gain.setValueAtTime(a,t); G.gain.exponentialRampToValueAtTime(.001,t+.018);
+  s.connect(bp).connect(G).connect(bus); s.start(t); s.stop(t+.03);
+}
+function cymbal(t,len,g,f0=GOLD){
+  const bus=cymBus(hand(g),.14); touch(bus,t,.12);
+  [[1,1,1],[1.59,.28,.7],[2.14,.12,.5],[2.65,.05,.35]].forEach(([r,a,d])=>{
+    [0,1].forEach(k=>{
+      const o=ac.createOscillator(); o.type="sine"; o.frequency.value=f0*r+(k?1.3:0);
+      const G=ac.createGain(); G.gain.setValueAtTime(0,t); G.gain.linearRampToValueAtTime(a*.5,t+.008);
+      G.gain.exponentialRampToValueAtTime(.0004,t+d*len); o.connect(G).connect(bus); o.start(t); o.stop(t+d*len+.05);
+    });
+  });
+}
+function chik(t,g,f0=GOLD){
+  const bus=cymBus(hand(g),.08); touch(bus,t,.1);
+  [[1,.8],[1.59,.15]].forEach(([r,a])=>{
+    const o=ac.createOscillator(); o.type="sine"; o.frequency.value=f0*r;
+    const G=ac.createGain(); G.gain.setValueAtTime(0,t); G.gain.linearRampToValueAtTime(a,t+.006);
+    G.gain.exponentialRampToValueAtTime(.0004,t+.12); o.connect(G).connect(bus); o.start(t); o.stop(t+.2);
+  });
+}
+const KIT = {
+  talam:{
+    L:t=>chik(t,.3),
+    G:(t,d)=>cymbal(t,Math.min(1.2,Math.max(.6,d*1.5)),.3),
+    x:t=>chik(t,.24),
+    A:t=>{ chik(t,.26); cymbal(t,.7,.14); },
+    m:t=>chik(t,.14),
+    pulse:t=>chik(t,.08),
+    pada:t=>cymbal(t,1.3,.16,GOLD*.84), verse:t=>cymbal(t,1.6,.22,GOLD*.75)
+  },
+  mridangam:{
+    L:t=>{ tone(t,330,.11,.28,"triangle",262); noise(t,2000,2,.035,.14); },
+    G:(t,d)=>ring(t,196,Math.min(1,Math.max(.45,d*1.1)),.55),
+    x:t=>{ tone(t,300,.1,.2,"triangle",250); noise(t,1900,2,.03,.1); },
+    A:t=>{ tone(t,330,.11,.3,"triangle",262); noise(t,2000,2,.035,.14); },
+    m:t=>noise(t,2600,3,.04,.16),
+    pulse:t=>noise(t,2800,3,.03,.07),
+    pada:t=>thom(t,.32), verse:t=>thom(t,.5)
+  },
+  click:{
+    L:t=>wood(t,1250,.22),
+    G:t=>wood(t,830,.3),
+    x:t=>wood(t,1050,.17),
+    A:t=>wood(t,1250,.28),
+    m:t=>wood(t,1500,.1),
+    pulse:t=>wood(t,1700,.06),
+    pada:t=>wood(t,620,.22), verse:t=>wood(t,520,.32)
+  }
+};
+let VOICE=null, voiceLoading=null;
+function loadVoice(){
+  if (VOICE || voiceLoading || !ac) return voiceLoading;
+  const out={};
+  voiceLoading = Promise.all(Object.entries(VOICE_B64).map(([k,b])=>{
+    const bin=atob(b), u=new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    return new Promise(res=>ac.decodeAudioData(u.buffer, buf=>{ out[k]=buf; res(); }, ()=>res()));
+  })).then(()=>{ VOICE=out; });
+  return voiceLoading;
+}
+function speak(key,t,maxDur,gain){
+  const buf=VOICE && VOICE[key]; if (!buf){ KIT.mridangam[key==="taa"?"G":"L"](t,maxDur); return; }
+  const src=ac.createBufferSource(); src.buffer=buf;
+  const g=ac.createGain(), dur=Math.min(buf.duration,maxDur);
+  if (key==="taa" && maxDur>buf.duration*1.05){ src.playbackRate.value = Math.max(.72, buf.duration/maxDur*1.25); }
+  g.gain.setValueAtTime(gain,t); g.gain.setValueAtTime(gain,t+Math.max(.01,Math.min(maxDur,dur/src.playbackRate.value)-.03)); g.gain.linearRampToValueAtTime(.0001,t+Math.min(maxDur,dur/src.playbackRate.value));
+  src.connect(g).connect(ac.destination); src.start(t); src.stop(t+maxDur+.01);
+}
+function sound(u,t,spm,isPada,isVerse,yatiBefore){
+  const d=u.dur*spm;
+  if (st.voice==="voice"){
+    if (isPada) (isVerse?KIT.mridangam.verse:KIT.mridangam.pada)(t);
+    if (u.w==="m") KIT.mridangam.m(t);
+    else if (u.w==="G") speak("taa",t,d*.95,1);
+    else speak("ta",t,d*.95,u.w==="x"?.7:u.w==="A"?1:.85);
+  } else {
+    const kit = KIT[st.voice] || KIT.mridangam;
+    if (isPada) (isVerse?kit.verse:kit.pada)(t);
+    kit[u.w](t,d);
+  }
+  if (st.pulses && u.w==="G") (KIT[st.voice]||KIT.mridangam).pulse(t+spm);
+}
+
+/* ---------- player ---------- */
+let playing=false, nextT=0, evIdx=0, timer=null, queue=[], raf=0, events=[];
+const spm = () => 60/st.bpm;
+function buildEvents(){
+  events=[];
+  V.padas.forEach((p,pi)=>p.units.forEach((u,ui)=>{
+    events.push({pi,ui,u,isPada:ui===0,isVerse:pi===0&&ui===0,yatiBefore: ui>0 && p.units[ui-1].yatiAfter});
+  }));
+  if (st.rest) events.push({rest:2});
+}
+function sched(){
+  while (nextT < ac.currentTime+.12){
+    const e=events[evIdx];
+    if (e.rest){ nextT += e.rest*spm(); }
+    else { sound(e.u,nextT,spm(),e.isPada,e.isVerse,e.yatiBefore); queue.push({t:nextT,pi:e.pi,ui:e.ui}); nextT += e.u.dur*spm(); }
+    evIdx=(evIdx+1)%events.length;
+  }
+}
+let lastOn=null;
+function resetHL(){
+  segs.forEach(s=>{ s.p.setAttribute("fill",s.base); s.p.setAttribute("opacity",".85"); });
+  blkEls.flat().forEach(b=>b&&b.classList.remove("on")); kEls.forEach(k=>k.classList.remove("on"));
+  lastOn=null; wheelCentre(null); setNow(0,0);
+}
+function draw(){
+  const now=ac.currentTime; let cur=null;
+  while (queue.length && queue[0].t<=now){ cur=queue.shift(); }
+  if (cur){
+    if (lastOn){ const s=segs.find(x=>x.pi===lastOn.pi&&x.ui===lastOn.ui); if (s){ s.p.setAttribute("fill",s.base); s.p.setAttribute("opacity",".85"); }
+      const b=blkEls[lastOn.pi]&&blkEls[lastOn.pi][lastOn.ui]; if (b) b.classList.remove("on");
+      if (kEls[lastOn.ui]) kEls[lastOn.ui].classList.remove("on"); }
+    const s=segs.find(x=>x.pi===cur.pi&&x.ui===cur.ui); if (s){ s.p.setAttribute("fill","var(--ink)"); s.p.setAttribute("opacity","1"); }
+    const b=blkEls[cur.pi]&&blkEls[cur.pi][cur.ui]; if (b) b.classList.add("on");
+    if (V.padas[0].units.length===V.padas[cur.pi].units.length && kEls[cur.ui]) kEls[cur.ui].classList.add("on");
+    const u=V.padas[cur.pi].units[cur.ui]; wheelCentre(u); setNow(cur.pi,cur.ui);
+    lastOn=cur;
+  }
+  raf=requestAnimationFrame(draw);
+}
+const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>';
+const ICON_STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>';
+let onceT=null;
+function start(){
+  if (!audio()){ $("note").textContent="This browser cannot play sound; the patterns can still be explored."; return; }
+  if (onceT){ clearTimeout(onceT); onceT=null; }
+  buildEvents(); playing=true; queue=[]; evIdx=0; nextT=ac.currentTime+.15; resetHL();
+  sched(); timer=setInterval(sched,25); raf=requestAnimationFrame(draw);
+  $("play").setAttribute("aria-pressed","true"); $("play").setAttribute("aria-label","Stop"); $("play").innerHTML=ICON_STOP;
+}
+function stop(){
+  playing=false; clearInterval(timer); cancelAnimationFrame(raf); queue=[];
+  $("play").setAttribute("aria-pressed","false"); $("play").setAttribute("aria-label","Play"); $("play").innerHTML=ICON_PLAY;
+  resetHL();
+}
+function toggle(){ playing ? stop() : start(); }
+function playOnce(ws){
+  if (playing) stop();
+  if (!audio()) return;
+  let t=ac.currentTime+.08; const s=spm();
+  ws.forEach(w=>{ const u={w,dur:w==="G"?2:1}; sound(u,t,s,false,false,false); t+=u.dur*s; });
+}
+$("play").innerHTML=ICON_PLAY;
+$("play").addEventListener("click",toggle);
+$("laya").addEventListener("input",e=>{ st.bpm=+e.target.value; $("layaOut").textContent=st.bpm+" / min"; });
+function setVoice(v){ st.voice=v; [["vMrid","mridangam"],["vTalam","talam"],["vClick","click"],["vVoice","voice"]].forEach(([id,k])=>$(id).setAttribute("aria-pressed",String(v===k))); if (v==="voice" && ac) loadVoice(); try{ localStorage.setItem("chandas-sound",v); }catch(e){} }
+$("vMrid").addEventListener("click",()=>setVoice("mridangam"));
+$("vClick").addEventListener("click",()=>setVoice("click"));
+$("vTalam").addEventListener("click",()=>setVoice("talam"));
+$("vVoice").addEventListener("click",()=>setVoice("voice"));
+try{ const sv=localStorage.getItem("chandas-sound"); if (sv && (sv in KIT || sv==="voice")) setVoice(sv); }catch(e){}
+$("pulses").addEventListener("change",e=>{ st.pulses=e.target.checked; });
+$("rest").addEventListener("change",e=>{ st.rest=e.target.checked; if (playing){ stop(); start(); } });
+
+/* ---------- finder ---------- */
+let lastScan=null, lastBest=null;
+function renderFinder(){
+  const txt=$("verse").value, out=$("fout");
+  out.innerHTML="";
+  if (!txt.trim()){ out.appendChild(el("div","empty","Each syllable will appear here marked light ◡ or heavy —, grouped into gaṇas, with the closest metre named beside it.")); $("fPlay").disabled=true; lastScan=null; return; }
+  const sc=scanText(txt); lastScan=sc;
+  if (!sc.lines.length){ out.appendChild(el("div","empty","No syllables found yet. Chandas reads Devanāgarī and Roman letters.")); $("fPlay").disabled=true; return; }
+  const res=matchAll(sc.lines), best=res[0]; lastBest=best;
+  const good = best && best.raw>=.75;
+  // verdict
+  const v=el("div","verdict");
+  if (good){
+    v.appendChild(el("span","label","Closest metre"));
+    v.appendChild(el("div","vn",best.m.name));
+    let detail;
+    if (best.kind==="matra") detail=`${best.agree} of ${best.total} line${best.total>1?"s":""} hold the right number of mātrās`;
+    else detail=`${best.agree} of ${best.total} syllable positions agree · ${best.padas} pāda${best.padas>1?"s":""} of ${best.m.n}`;
+    if (best.m.vedic) detail+=" · Vedic metres are matched on syllable count alone";
+    v.appendChild(el("div","vs",detail));
+    const alts=res.slice(1).filter(r=>r.raw>=.75 && best.score-r.score<=.1).slice(0,3);
+    const row=el("div","also");
+    const open=el("button","btn","Show in the matrix"); open.type="button";
+    open.addEventListener("click",()=>{ choose(best.m.id,false); document.querySelector(".main").scrollIntoView({behavior:"smooth"}); });
+    row.appendChild(open);
+    if (alts.length){ row.appendChild(el("span",null,"Also fits:"));
+      alts.forEach(a=>{ const c=el("button","chip",a.m.name); c.type="button"; c.addEventListener("click",()=>{ choose(a.m.id,false); document.querySelector(".main").scrollIntoView({behavior:"smooth"}); }); row.appendChild(c); }); }
+    v.appendChild(row);
+  } else {
+    v.appendChild(el("span","label","No close match"));
+    v.appendChild(el("div","vs","None of the metres here fits these lines closely. The light–heavy pattern below is still yours to play."));
+  }
+  out.appendChild(v);
+  if (sc.warn) out.appendChild(el("div","warn",sc.warn));
+  // lines
+  const box=el("div","sclines");
+  const fit = good && best.kind==="vrtta" ? best.m : null;
+  let padaIdx=0;
+  sc.lines.forEach((ln,li)=>{
+    const d=el("div","scl"), ch=el("div","chips");
+    const w=ln.syl.map(s=>s.w);
+    const split = fit && w.length % fit.n===0 ? fit.n : 0;
+    const chunks=[];
+    if (split){ for (let c=0;c<w.length;c+=split) chunks.push([c,c+split]); } else chunks.push([0,w.length]);
+    chunks.forEach(([a,b],ci)=>{
+      if (chunks.length>1){ if (ci) ch.appendChild(el("span","pbr")); }
+      let expect=null, alts=null;
+      if (split){ alts = fit.either ? fit.padas : [fit.padas[padaIdx % fit.padas.length]];
+        // choose the closer alternative for marking
+        expect = alts.reduce((bst,p)=>{ const sc2=[...p].filter((c,j)=>c==="x"||j===split-1||c===w[a+j]).length; return sc2>bst[0]?[sc2,p]:bst; },[-1,null])[1];
+        padaIdx++; }
+      const yat = split ? fit.yati : [];
+      for (let g=a; g<b; g+=3){
+        const end=Math.min(g+3,b), shape=w.slice(g,end).join("");
+        const sg=el("div","sg"), row=el("div","row");
+        for (let j=g;j<end;j++){
+          const s=ln.syl[j], y=el("div","sy "+s.w);
+          y.innerHTML=`<b></b><i>${SYM[s.w]}</i>`; y.firstChild.textContent=s.txt;
+          if (expect){ const want=expect[j-a]; if (want!=="x" && j-a!==split-1 && want!==s.w){ y.classList.add("off"); y.title=`This metre expects ${want==="G"?"a heavy":"a light"} syllable here`; } }
+          row.appendChild(y);
+          if (yat.includes(j-a+1) && j+1<end){ const yb=el("div","yb"); row.appendChild(yb); }
+        }
+        sg.appendChild(row);
+        sg.appendChild(el("span","gn", shape.length===3 ? GANAS[shape] : [...shape].map(c=>c==="G"?"ga":"la").join(" ")));
+        ch.appendChild(sg);
+        if (yat.includes(end-a) && end<b){ const yb=el("div","yb"); ch.appendChild(yb); }
+      }
+    });
+    d.appendChild(ch);
+    d.appendChild(el("span","meta",`${w.length} syllables · ${matras(w)} mātrās`));
+    box.appendChild(d);
+  });
+  out.appendChild(box);
+  $("fPlay").disabled=false;
+}
+function customVerse(){
+  const sc=lastScan, best=lastBest; if (!sc) return null;
+  const fit = best && best.raw>=.75 && best.kind==="vrtta" ? best.m : null;
+  const padas=[];
+  sc.lines.forEach(ln=>{
+    const n = fit && ln.syl.length % fit.n===0 ? fit.n : ln.syl.length;
+    for (let c=0;c<ln.syl.length;c+=n){
+      const part=ln.syl.slice(c,c+n), units=[];
+      part.forEach((s,j)=>units.push({w:s.w, dur:s.w==="G"?2:1, gi:Math.floor(j/3), gname:"", txt:s.txt, yatiAfter: !!(fit && n===fit.n && fit.yati.includes(j+1))}));
+      for (let g=0; g<part.length; g+=3){ const sh=part.slice(g,g+3).map(s=>s.w).join(""); const nm = sh.length===3?GANAS[sh]:[...sh].map(c=>c==="G"?"ga":"la").join(" "); units.slice(g,g+3).forEach(u=>u.gname=nm); }
+      padas.push({units, groups:units.filter((u,j)=>j%3===0).map(u=>u.gname)});
+    }
+  });
+  return { kind:"vrtta", title:"Your verse", id:"custom",
+    alias: fit ? `closest metre: ${fit.name}` : "scanned from what you typed",
+    note: "Playing the weights of the syllables you typed. Each pāda starts on a deep thom.", padas: padas.slice(0,12) };
+}
+let ft=null;
+$("verse").addEventListener("input",()=>{ clearTimeout(ft); ft=setTimeout(renderFinder,220); });
+$("fClear").addEventListener("click",()=>{ $("verse").value=""; renderFinder(); $("verse").focus(); });
+$("fPlay").addEventListener("click",()=>{
+  custom=customVerse(); if (!custom) return;
+  const was=playing; if (was) stop();
+  st.sel="custom"; render(); start();
+  document.querySelector(".main").scrollIntoView({behavior:"smooth"});
+});
+
+/* ---------- guide ---------- */
+const dlg=$("guide");
+$("guideBtn").addEventListener("click",()=>{ if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open",""); });
+$("guideClose").addEventListener("click",()=>dlg.close());
+$("guideGo").addEventListener("click",()=>{ dlg.close(); choose("bhujanga",true); });
+dlg.addEventListener("click",e=>{ if (e.target===dlg) dlg.close(); });
+
+/* ---------- keys ---------- */
+document.addEventListener("keydown",e=>{
+  if (e.target.closest("textarea,input,dialog")) return;
+  if (e.key===" "){ e.preventDefault(); toggle(); return; }
+  const i=Math.max(0,ORDER.indexOf(st.sel));
+  if (e.key==="ArrowRight"||e.key==="ArrowLeft"){ e.preventDefault(); const j=(i+(e.key==="ArrowRight"?1:-1)+ORDER.length)%ORDER.length; choose(ORDER[j],false); }
+  if (e.key==="ArrowDown"||e.key==="ArrowUp"){
+    e.preventDefault();
+    const m=METERS.find(x=>x.id===st.sel); const ci = m ? CLASSES.findIndex(c=>c.n===m.n) : -1;
+    const nci = ci<0 ? 0 : (ci+(e.key==="ArrowDown"?1:-1)+CLASSES.length)%CLASSES.length;
+    const tgt = METERS.find(x=>x.n===CLASSES[nci].n && (!m || x.row===m.row)) || METERS.find(x=>x.n===CLASSES[nci].n);
+    if (tgt) choose(tgt.id,false);
+  }
+});
+
+renderGrid(); renderSutra(); render();
+})();
+</script>
+</body>
+</html>
