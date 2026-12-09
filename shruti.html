@@ -366,7 +366,7 @@ footer .fine{font-size:12px;opacity:.75}
       <span class="chev" aria-hidden="true"></span>
     </summary>
     <div class="tool-body">
-    <p class="beta-note"><b>Beta, still being refined.</b> In Carnatic music the rāga lives between the notes, in gamakas and microtonal inflections. This detector reads the notes your voice rests on, so ornamented phrases can come out scattered. Plain, slow phrases notate best for now. Its rāga list is a limited starting set: the 72 mēḷakartas and 109 janya rāgas, with scales taken from <a href="https://ragasurabhi.com/carnatic-music/ragas.html">Rāga Surabhi</a>. For any other rāga, type its scale.</p>
+    <p class="beta-note"><b>Beta, still being refined.</b> In Carnatic music the rāga lives between the notes, in gamakas and microtonal inflections. This detector reads the notes your voice rests on, so ornamented phrases can come out scattered. Plain, slow phrases notate best for now. Its rāga list is a limited starting set: the 72 mēḷakartas and 109 janya rāgas, with <a href="https://ragasurabhi.com/carnatic-music/ragas.html">Rāga Surabhi</a> as the reference for their scales. For any other rāga, type its scale.</p>
     <div class="tool-start"><button class="mic" id="mic" aria-pressed="false"><span class="recdot"></span><span id="micText">Start listening</span></button></div>
     <div class="raga-row">
       <label for="ragaIn">Rāga</label>
@@ -413,7 +413,7 @@ footer .fine{font-size:12px;opacity:.75}
       <span class="chev" aria-hidden="true"></span>
     </summary>
     <div class="tool-body">
-    <p class="beta-note"><b>Beta, still being refined.</b> A trained ear recognises a rāga from its gamakas and characteristic phrases. This detector only compares the swaras you rest on, and which way you reach them, with each rāga's scale, so rāgas that live in their movement are often missed. It also chooses only from a limited starting set: the 72 mēḷakartas and 109 janya rāgas, with scales taken from <a href="https://ragasurabhi.com/carnatic-music/ragas.html">Rāga Surabhi</a>. Treat its suggestions as a starting point.</p>
+    <p class="beta-note"><b>Beta, still being refined.</b> A trained ear recognises a rāga from its gamakas and characteristic phrases. This detector only compares the swaras you rest on, and which way you reach them, with each rāga's scale, so rāgas that live in their movement are often missed. It also chooses only from a limited starting set: the 72 mēḷakartas and 109 janya rāgas, with <a href="https://ragasurabhi.com/carnatic-music/ragas.html">Rāga Surabhi</a> as the reference for their scales. Treat its suggestions as a starting point.</p>
     <div class="tool-start"><button class="mic" id="rmic" aria-pressed="false"><span class="recdot"></span><span id="rmicText">Start listening</span></button></div>
     <div class="rd-body">
       <div>
@@ -430,7 +430,7 @@ footer .fine{font-size:12px;opacity:.75}
 
   <footer>
     <div>Visualization by Lakshmi Ganesan · November 12, 2026</div>
-    <div class="fine">Sound is synthesised in your browser: plucked strings modelled on the tambura's jivāri bridge. Rāga scales from <a href="https://ragasurabhi.com/carnatic-music/ragas.html">Rāga Surabhi</a>.</div>
+    <div class="fine">Sound is synthesised in your browser: plucked strings modelled on the tambura's jivāri bridge. Reference for rāga scales: <a href="https://ragasurabhi.com/carnatic-music/ragas.html">Rāga Surabhi</a> (ragasurabhi.com), a carefully documented public resource on Carnatic rāgas.</div>
   </footer>
 </div>
 
@@ -977,7 +977,7 @@ footer .fine{font-size:12px;opacity:.75}
   }
   const JANYA = [
     // name, parent mēḷa, ārōhaṇam, avarōhaṇam, [aliases]
-    // Scales follow Rāga Surabhi (ragasurabhi.com) where it lists the rāga; Sālaga Bhairavi, Jōnpuri and Bindumālini are not on that site.
+    // Scales checked against Rāga Surabhi (ragasurabhi.com) as the reference, where it lists the rāga; Sālaga Bhairavi, Jōnpuri and Bindumālini are not on that site.
     ['Mōhanam',28,'S R2 G3 P D2 S','S D2 P G3 R2 S',['Mohana','Mohanam']],
     ['Hamsadhvani',29,'S R2 G3 P N3 S','S N3 P G3 R2 S',['Hamsadwani']],
     ['Hindōḷam',20,'S G2 M1 D1 N2 S','S N2 D1 M1 G2 S',['Malkauns','Hindolam']],
