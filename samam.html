@@ -255,7 +255,7 @@ kbd{font-family:var(--sans);border:1px solid var(--rule);border-radius:5px;paddi
     </div>
     <div class="ctrl">
       <button class="play" id="play" aria-pressed="false" aria-label="Play"></button>
-      <div class="laya"><span class="label">Laya</span><input type="range" id="laya" min="30" max="140" step="2" value="60" aria-label="Laya: counts per minute"><output id="layaOut" for="laya">60 / min</output></div>
+      <div class="laya"><span class="label">BPM</span><input type="range" id="laya" min="30" max="140" step="2" value="60" aria-label="BPM: beats per minute, one beat per count"><output id="layaOut" for="laya">60 BPM</output></div>
       <div class="row2"><span class="label">Hear</span><span class="voice" role="group" aria-label="What you hear on each count"><button type="button" id="vHands" aria-pressed="true">Hands</button><button type="button" id="vKon" aria-pressed="false">Konnakol</button></span>
       <label class="toggle" for="pulses"><input type="checkbox" id="pulses" checked>nadai pulses</label></div>
     </div>
@@ -285,7 +285,7 @@ kbd{font-family:var(--sans);border:1px solid var(--rule);border-radius:5px;paddi
   <div><dt>Tāḷa family</dt><dd>one of the seven Sulādi Sapta Tāḷas, Dhruva to Eka, each a fixed pattern of aṅgas.</dd></div>
   <div><dt>Jāti</dt><dd>counts in the laghu (3, 4, 5, 7, 9); it sets how long the cycle is.</dd></div>
   <div><dt>Nadai</dt><dd>also gati: pulses inside each count. The counts stay the same.</dd></div>
-  <div><dt>Laya</dt><dd>tempo, a separate dial from nadai.</dd></div>
+  <div><dt>BPM</dt><dd>beats per minute, the tempo. One beat is one count; nadai pulses fill the beat and are not counted.</dd></div>
   <div><dt>Āvartanam</dt><dd>one complete turn of the cycle.</dd></div>
   <div><dt>Samam</dt><dd>the first count, where every cycle begins and returns.</dd></div>
   <div><dt>Solkattu</dt><dd>rhythm syllables, such as ta-ki-ta for three. Tap a column's syllables to hear them.</dd></div>
@@ -309,7 +309,7 @@ kbd{font-family:var(--sans);border:1px solid var(--rule);border-radius:5px;paddi
     <p><b>Jāti</b>, the columns: how many counts the laghu holds, 3, 4, 5, 7 or 9. Together they make 35 tāḷas.</p>
     <p><b>Nadai</b>, the row beneath: how many pulses fill each count. Five nadais take the 35 to 175 rhythms.</p>
     <h3>How to explore</h3>
-    <p>Tap a number in the matrix to hear that tāḷa, and follow the wheel and the line of counts beneath it. Choose <b>Hands</b> for claps and waves, or <b>Konnakol</b> to hear the syllables recited. <b>Laya</b> sets the speed. The Chāpu tāḷas sit under “Beyond the 35”.</p>
+    <p>Tap a number in the matrix to hear that tāḷa, and follow the wheel and the line of counts beneath it. Choose <b>Hands</b> for claps and waves, or <b>Konnakol</b> to hear the syllables recited. <b>BPM</b> (beats per minute) sets the speed. The Chāpu tāḷas sit under “Beyond the 35”.</p>
     <p class="keys"><kbd>Space</kbd> play or stop · <kbd>←</kbd> <kbd>→</kbd> jāti · <kbd>↑</kbd> <kbd>↓</kbd> tāḷa family · No sound on an iPhone or iPad? Turn the volume up.</p>
     <button class="go" type="button" id="guideGo">Begin with Ādi</button>
   </div>
@@ -712,7 +712,7 @@ $("vHands").addEventListener("click", ()=>setVoice("hands"));
 $("vKon").addEventListener("click", ()=>setVoice("kon"));
 $("play").innerHTML=ICON_PLAY;
 $("play").addEventListener("click", toggle);
-$("laya").addEventListener("input", e => { st.bpm=+e.target.value; $("layaOut").textContent=`${st.bpm} / min`; renderReadout(); });
+$("laya").addEventListener("input", e => { st.bpm=+e.target.value; $("layaOut").textContent=`${st.bpm} BPM`; renderReadout(); });
 $("pulses").addEventListener("change", e => st.pulses=e.target.checked);
 document.addEventListener("keydown", e => {
   if (dlg.open) return;
