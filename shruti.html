@@ -110,6 +110,125 @@ input[type=range]{width:100%;accent-color:var(--brass)}
 .swinfo{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums}
 .swinfo b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--brass)}
 .swinfo span{color:var(--muted)}
+/* sing: live pitch */
+.sing-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mic{appearance:none;border:1px solid var(--brass);background:transparent;color:var(--brass);font-family:var(--body);font-weight:600;
+  font-size:15px;padding:9px 16px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.mic[aria-pressed="true"]{background:var(--brass);color:#1a1408}
+.mic .recdot{width:9px;height:9px;border-radius:50%;background:currentColor}
+.mic[aria-pressed="true"] .recdot{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.mic[aria-pressed="true"] .recdot{animation:none}}
+.sing-body{display:grid;grid-template-columns:240px 1fr;gap:18px;margin-top:14px;align-items:stretch}
+.live{display:flex;flex-direction:column;gap:6px}
+.live-sw{font-family:var(--display);font-size:46px;line-height:1;color:var(--brass);min-height:46px}
+.live-sw small{font-size:.42em;color:var(--muted);margin-left:6px}
+.live-name{font-size:14px;min-height:1.4em}
+.live-hz{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.4em}
+.meter{position:relative;height:30px;margin-top:6px}
+.meter .scale{position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(157,151,168,.25),rgba(217,164,65,.55) 45%,rgba(217,164,65,.55) 55%,rgba(157,151,168,.25))}
+.meter .mid{position:absolute;left:50%;top:5px;width:2px;height:20px;background:var(--ivory);opacity:.6;transform:translateX(-1px)}
+.meter .needle{position:absolute;left:50%;top:7px;width:12px;height:16px;border-radius:6px;background:var(--brass);transform:translateX(-6px);transition:left .08s linear;opacity:0}
+.meter-lab{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+#trace{width:100%;height:190px;display:block;border-radius:10px;background:#151827}
+.sw.live-on .dot{background:var(--ivory);box-shadow:0 0 0 6px rgba(239,230,210,.18)}
+.sw.live-on .s{color:var(--ivory)}
+@media (max-width:640px){ .sing-body{grid-template-columns:1fr} }
+/* find your pitch */
+.find-body{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+.steps{margin:0;padding-left:20px;font-size:14px;color:var(--ivory);display:flex;flex-direction:column;gap:4px}
+.steps li::marker{color:var(--brass)}
+.fnote{font-family:var(--display);font-size:46px;line-height:1;color:var(--ivory);min-height:46px;margin-top:12px}
+.fmeta{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.4em}
+.result{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#161927}
+.result .big{font-family:var(--display);font-size:34px;line-height:1.1;color:var(--brass);min-height:38px}
+.result .why{font-size:14px;color:var(--muted)}
+.hist{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;align-items:end;height:64px;margin-top:4px}
+.hist div{background:rgba(157,151,168,.25);border-radius:3px 3px 0 0;min-height:2px;transition:height .2s}
+.hist div.top{background:var(--brass)}
+.histlab{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;font-size:10px;color:var(--muted);text-align:center}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ivory);font-family:var(--body);font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer}
+.ghost.primary{border-color:var(--brass);color:var(--brass)}
+.ghost:disabled{opacity:.4;cursor:default}
+@media (max-width:640px){ .find-body{grid-template-columns:1fr} }
+.phrase-row{display:flex;gap:10px;align-items:center;margin-top:14px}
+.phrase{flex:1;display:flex;gap:14px;overflow-x:auto;white-space:nowrap;font-family:var(--display);font-size:24px;color:var(--ivory);
+  border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:50px;align-items:center;scrollbar-width:thin}
+.phrase .ph-empty{font-family:var(--body);font-size:14px;color:var(--muted)}
+/* rāga + notation */
+.raga-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.raga-row > label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.raga-box{position:relative;flex:1;min-width:220px}
+#ragaIn{width:100%;background:#161927;border:1px solid var(--line);border-radius:10px;color:var(--ivory);font-family:var(--body);font-size:16px;padding:9px 12px}
+#ragaIn::placeholder{color:#6f6a7c}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#1d2132;border:1px solid var(--line);border-radius:10px;z-index:20;overflow:hidden;display:none;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.sugg.open{display:block}
+.sugg button{display:block;width:100%;text-align:left;appearance:none;border:none;background:none;color:var(--ivory);font-family:var(--body);padding:8px 12px;cursor:pointer;border-top:1px solid rgba(43,47,66,.6)}
+.sugg button:first-child{border-top:none}
+.sugg button[aria-selected="true"],.sugg button:hover{background:rgba(217,164,65,.12)}
+.sugg .nm{font-family:var(--display);font-size:17px}
+.sugg .mt{font-size:12px;color:var(--muted);margin-left:8px}
+.sugg .sc{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.raga-info{font-size:14px;color:var(--muted);margin-top:8px;min-height:1.4em}
+.raga-info b{font-family:var(--display);font-weight:400;font-size:18px;color:var(--brass);margin-right:8px}
+.sw.off{opacity:.22}
+.nota{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.nota-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);cursor:pointer}
+.chk input{accent-color:var(--brass)}
+#nota{width:100%;min-height:120px;resize:vertical;background:#161927;border:1px solid var(--line);border-radius:10px;color:var(--ivory);
+  font-family:var(--display);font-size:22px;line-height:1.6;padding:10px 14px;letter-spacing:.04em}
+#nota::placeholder{color:#6f6a7c;font-family:var(--body);font-size:15px;letter-spacing:0}
+/* rāga detector */
+.rd-body{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+.rd-hist{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:110px}
+.rd-hist div{background:rgba(157,151,168,.22);border-radius:4px 4px 0 0;min-height:3px;transition:height .25s}
+.rd-hist div.used{background:var(--brass)}
+.rd-lab{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;text-align:center;font-family:var(--display);font-size:14px;color:var(--muted);margin-top:4px}
+.rd-heard{margin-top:10px;font-size:14px;color:var(--muted)}
+.rd-heard b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--ivory);letter-spacing:.04em}
+.cands{display:flex;flex-direction:column;gap:8px}
+.cand{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#161927;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.cand.first{border-color:var(--brass)}
+.cand .nm{font-family:var(--display);font-size:20px;color:var(--ivory)}
+.cand .pc{font-size:13px;color:var(--brass);font-variant-numeric:tabular-nums;text-align:right}
+.cand .sc,.cand .also{grid-column:1 / -1;font-size:12px;color:var(--muted)}
+.cand .use{grid-column:2;grid-row:1 / span 2;align-self:center}
+.rd-empty{font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:14px}
+@media (max-width:640px){ .rd-body{grid-template-columns:1fr} }
+/* collapsible listening tools */
+.group-label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:10px 2px -10px}
+details.tool{padding:0}
+details.tool > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px}
+details.tool > summary::-webkit-details-marker{display:none}
+details.tool > summary:hover{background:rgba(217,164,65,.04)}
+details.tool > summary:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
+.tool .ttl{font-family:var(--display);font-size:22px;color:var(--ivory);white-space:nowrap}
+.tool .sub{flex:1;font-size:14px;color:var(--muted)}
+.chev{width:10px;height:10px;border-right:2px solid var(--brass);border-bottom:2px solid var(--brass);transform:rotate(45deg);transition:transform .2s;margin:0 4px 4px}
+details[open] .chev{transform:rotate(-135deg);margin:4px 4px 0}
+.tool-body{padding:0 18px 18px}
+.tool-start{display:flex;justify-content:flex-start}
+.info-wrap{position:relative;display:inline-flex}
+.info{appearance:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--brass);background:transparent;color:var(--brass);
+  font-family:var(--display);font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.infocard{position:absolute;right:-6px;top:calc(100% + 8px);width:290px;background:#20253a;border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;box-shadow:0 14px 32px rgba(0,0,0,.45);z-index:40;display:none;cursor:default;text-align:left}
+.info-wrap:hover .infocard,.info-wrap.show .infocard{display:block}
+.ic-t{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-bottom:6px}
+.infocard ol{margin:0;padding-left:18px;font-size:14px;line-height:1.45;color:var(--ivory);display:flex;flex-direction:column;gap:4px}
+.infocard b{color:var(--brass);font-weight:600}
+@media (max-width:640px){
+  details.tool > summary{flex-wrap:wrap;gap:6px 12px}
+  .tool .sub{order:3;flex-basis:100%}
+  .infocard{width:min(290px,80vw)}
+}
+.beta{font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);
+  border:1px solid var(--brass);border-radius:999px;padding:2px 8px;margin-left:-4px;white-space:nowrap}
+.beta-note{margin:0 0 14px;font-size:13px;line-height:1.5;color:var(--muted);border-left:2px solid var(--brass);padding:2px 0 2px 12px;max-width:72ch}
+.beta-note b{color:var(--ivory);font-weight:600}
 footer{color:var(--muted);font-size:14px;text-align:center;display:flex;flex-direction:column;gap:4px}
 footer .fine{font-size:12px;opacity:.75}
 
@@ -180,12 +299,133 @@ footer .fine{font-size:12px;opacity:.75}
     </div>
   </section>
 
+  
+
+  
+
+
+  
+
+  
+
   <section class="panel" aria-labelledby="ladLabel">
     <p class="label" id="ladLabel">The 12 swarasthānas · tap to hear against the drone</p>
     <div class="ladwrap"><div class="ladder" id="ladder"></div></div>
     <div class="swinfo" id="swinfo" aria-live="polite"></div>
     <p class="hint">Twelve positions, spaced by true pitch distance. Names below the line share a position with the name above it; the rāga decides which name a note takes. Ratios are just intonation, so they will differ from a keyboard by a few cents.</p>
   </section>
+
+  <p class="group-label">Listening tools · tap to open</p>
+  <details class="panel tool" id="pitchTool">
+    <summary>
+      <span class="ttl" id="findLabel">Pitch detector</span>
+      <span class="sub">Find your natural singing pitch · tambura off</span>
+      <span class="info-wrap">
+        <button class="info" type="button" aria-label="How to use the Pitch detector" aria-expanded="false">i</button>
+        <span class="infocard" role="tooltip"><span class="ic-t">Getting started</span><ol><li>Turn the tambura off, so only your voice is heard.</li><li>Tap <b>Start listening</b>.</li><li>Hum, or sing a relaxed "aaa", for a few seconds. Repeat a few times.</li><li>Read your kaṭṭai, then tap <b>Use as my Sa</b>.</li></ol></span>
+      </span>
+      <span class="chev" aria-hidden="true"></span>
+    </summary>
+    <div class="tool-body">
+    <div class="tool-start"><button class="mic" id="fmic" aria-pressed="false"><span class="recdot"></span><span id="fmicText">Start listening</span></button></div>
+    <div class="find-body">
+      <div>
+        <ol class="steps">
+          <li>Hum, or say "mm-hmm" as if agreeing with a friend.</li>
+          <li>Sing a relaxed "aaa" at a pitch you could hold all day.</li>
+          <li>Repeat a few times. Shruti keeps a running average.</li>
+        </ol>
+        <div class="fnote" id="fNote">–</div>
+        <div class="fmeta" id="fMeta">Your voice, as you sing, appears here.</div>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="why">Your natural pitch</div>
+        <div class="big" id="fResult">Not yet heard</div>
+        <div class="why" id="fWhy">Sing for a few seconds to see where your voice settles.</div>
+        <div class="hist" id="fHist" aria-hidden="true"></div>
+        <div class="histlab" id="fHistLab" aria-hidden="true"></div>
+        <div class="btnrow">
+          <button class="ghost primary" id="fUse" disabled>Use as my Sa</button>
+          <button class="ghost" id="fReset">Start again</button>
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="fHint">Your natural pitch is a starting point, not a verdict. Many singers set Sa close to it, a little above or below; check that mandra Pa and tāra Pa both feel easy.</p>
+    </div>
+  </details>
+
+  <details class="panel tool" id="swaraTool">
+    <summary>
+      <span class="ttl" id="singLabel">Swara detector</span><span class="beta">Beta</span>
+      <span class="sub">Write down the swaras you sing · tambura on</span>
+      <span class="info-wrap">
+        <button class="info" type="button" aria-label="How to use the Swara detector" aria-expanded="false">i</button>
+        <span class="infocard" role="tooltip"><span class="ic-t">Getting started</span><ol><li>Set your kaṭṭai and start the tambura.</li><li>Wear headphones if you can.</li><li>Type the rāga, if you know it, for a sharper reading.</li><li>Tap <b>Start listening</b> and sing. Swaras appear under Notation, a new line after each breath.</li></ol></span>
+      </span>
+      <span class="chev" aria-hidden="true"></span>
+    </summary>
+    <div class="tool-body">
+    <p class="beta-note"><b>Beta, still being refined.</b> In Carnatic music the rāga lives between the notes, in gamakas and microtonal inflections. This detector reads the notes your voice rests on, so ornamented phrases can come out scattered. Plain, slow phrases notate best for now. Its rāga list is a limited starting set: the 72 mēḷakartas and about 85 commonly sung janya rāgas, without occasional anya swaras, and their scales are still being checked. For any other rāga, type its scale.</p>
+    <div class="tool-start"><button class="mic" id="mic" aria-pressed="false"><span class="recdot"></span><span id="micText">Start listening</span></button></div>
+    <div class="raga-row">
+      <label for="ragaIn">Rāga</label>
+      <div class="raga-box">
+        <input id="ragaIn" type="text" autocomplete="off" spellcheck="false" placeholder="Type a rāga (Mōhanam, Todi…) or a scale (S R2 G3 P D2)" role="combobox" aria-expanded="false" aria-controls="sugg">
+        <div class="sugg" id="sugg" role="listbox"></div>
+      </div>
+      <button class="ghost" id="ragaClear">Any swara</button>
+    </div>
+    <div class="raga-info" id="ragaInfo"></div>
+    <div class="sing-body">
+      <div class="live">
+        <div class="live-sw" id="liveSw">–</div>
+        <div class="live-name" id="liveName">Tap Start listening, then sing.</div>
+        <div class="live-hz" id="liveHz"></div>
+        <div class="meter" aria-hidden="true"><div class="scale"></div><div class="mid"></div><div class="needle" id="needle"></div></div>
+        <div class="meter-lab" aria-hidden="true"><span>−50 ¢ flat</span><span>in tune</span><span>sharp +50 ¢</span></div>
+      </div>
+      <canvas id="trace" aria-label="Your pitch over the last few seconds, against the swaras of your śruti"></canvas>
+    </div>
+    <div class="nota">
+      <div class="nota-head">
+        <span class="label" style="margin:0">Notation · each phrase on its own line</span>
+        <div class="btnrow">
+          <label class="chk"><input type="checkbox" id="showVar"> Show variants (R₂, G₃…)</label>
+          <button class="ghost" id="nCopy">Copy</button>
+          <button class="ghost" id="nClear">Clear</button>
+        </div>
+      </div>
+      <textarea id="nota" spellcheck="false" placeholder="Sing a phrase. Its swaras are written here; pause for a breath to start a new line. You can edit this text."></textarea>
+    </div>
+    <p class="hint" id="micHint">Headphones work best, so the microphone hears your voice and not the tambura. A swara is written once your voice rests on it for a moment; glides between swaras are not. Choosing a rāga makes the reading sharper: only its swaras are listened for, with its own names. Without one, a shared position is written by its first name, so Kaiśiki Ni appears as D₃.</p>
+    </div>
+  </details>
+
+  <details class="panel tool" id="ragaTool">
+    <summary>
+      <span class="ttl" id="rdLabel">Rāga detector</span><span class="beta">Beta</span>
+      <span class="sub">Guess the rāga of a tune · tambura on</span>
+      <span class="info-wrap">
+        <button class="info" type="button" aria-label="How to use the Rāga detector" aria-expanded="false">i</button>
+        <span class="infocard" role="tooltip"><span class="ic-t">Getting started</span><ol><li>Set your kaṭṭai and start the tambura.</li><li>Wear headphones if you can.</li><li>Tap <b>Start listening</b> and sing the tune for 20 seconds or more, through its range.</li><li>Tap <b>Use</b> on a suggestion to notate in that rāga.</li></ol></span>
+      </span>
+      <span class="chev" aria-hidden="true"></span>
+    </summary>
+    <div class="tool-body">
+    <p class="beta-note"><b>Beta, still being refined.</b> A trained ear recognises a rāga from its gamakas and characteristic phrases. This detector only compares the swaras you rest on, and which way you reach them, with each rāga's scale, so rāgas that live in their movement are often missed. It also chooses only from a limited starting set: the 72 mēḷakartas and about 85 commonly sung janya rāgas, whose scales are still being checked. Treat its suggestions as a starting point.</p>
+    <div class="tool-start"><button class="mic" id="rmic" aria-pressed="false"><span class="recdot"></span><span id="rmicText">Start listening</span></button></div>
+    <div class="rd-body">
+      <div>
+        <div class="rd-hist" id="rdHist" aria-hidden="true"></div>
+        <div class="rd-lab" id="rdLab" aria-hidden="true"></div>
+        <div class="rd-heard" id="rdHeard">Set your kaṭṭai, start the tambura, then sing a tune for 20 seconds or more.</div>
+        <div class="btnrow" style="margin-top:10px"><button class="ghost" id="rdReset">Start again</button></div>
+      </div>
+      <div class="cands" id="rdCands" aria-live="polite"><div class="rd-empty">Possible rāgas will appear here as Shruti hears more of your tune.</div></div>
+    </div>
+    <p class="hint">Shruti notes how long you rest on each swarasthāna and whether you reach it going up or coming down, then compares that with the ārōhaṇam and avarōhaṇam of every rāga it knows. The match score only ranks rāgas against one another; it is not a measure of certainty. Rāgas with the same swaras can only be told apart by their phrases and gamakas, so they are shown together.</p>
+    </div>
+  </details>
 
   <footer>
     <div>Visualization by Lakshmi Ganesan · November 12, 2026</div>
@@ -216,7 +456,7 @@ footer .fine{font-size:12px;opacity:.75}
   ];
   const TUNINGS = {
     pa:{name:'Pa', full:'mandra Pa', ratio:3/4, hint:'The default. Pa is the 3rd harmonic of Sa, so it blends into the drone.'},
-    ma:{name:'Ma', full:'mandra Ma', ratio:2/3, hint:'For rāgas without Pa, such as Hindoḷam or Śrīrañjani. Ma sits a fourth above Sa.'},
+    ma:{name:'Ma', full:'mandra Ma', ratio:2/3, hint:'For rāgas without Pa, such as Hindōḷam or Śrīrañjani. The string is tuned to mandra Ma, a fifth below Sa.'},
   };
   // 12 swarasthānas, just-intonation ratios. Shared positions carry two names.
   const SWARAS = [
@@ -594,7 +834,7 @@ footer .fine{font-size:12px;opacity:.75}
   $('jivari').addEventListener('change', () => changed(true));
   $('vol').addEventListener('input', e => { state.vol = +e.target.value; if (master) master.gain.setTargetAtTime(state.vol, ctx.currentTime, 0.05); render(); save(); });
   document.addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (e.code === 'Space'){ e.preventDefault(); $('play').click(); }
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
       const i = KATTAI.findIndex(x => x.id === state.kattai) + (e.key === 'ArrowRight' ? 1 : -1);
@@ -722,6 +962,647 @@ footer .fine{font-size:12px;opacity:.75}
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
+
+  // ---------- Rāga data ----------
+  // All 72 mēḷakartas are generated from their numbers; janya rāgas list ārōhaṇam | avarōhaṇam.
+  // Occasional anya swaras (used only in some phrases) are left out; type a scale to add them.
+  const MELA_NAMES = ['Kanakāṅgi','Ratnāṅgi','Gānamūrti','Vanaspati','Mānavati','Tānarūpi','Sēnāpati','Hanumatōḍi','Dhēnuka','Nāṭakapriya','Kōkilapriya','Rūpavati','Gāyakapriya','Vakuḷābharaṇam','Māyāmāḷavagauḷa','Chakravākam','Sūryakāntam','Hāṭakāmbari','Jhaṅkāradhvani','Naṭabhairavi','Kīravāṇi','Kharaharapriya','Gaurīmanōhari','Varuṇapriya','Māraraṅjani','Chārukēśi','Sarasāṅgi','Harikāmbhōji','Dhīraśaṅkarābharaṇam','Nāganandini','Yāgapriya','Rāgavardhini','Gāṅgēyabhūṣaṇi','Vāgadhīśvari','Śūlini','Chalanāṭa','Sālagam','Jalārṇavam','Jhālavarāḷi','Navanītam','Pāvani','Raghupriya','Gavāmbhōdhi','Bhavapriya','Śubhapantuvarāḷi','Ṣaḍvidhamārgiṇi','Suvarṇāṅgi','Divyamaṇi','Dhavaḷāmbari','Nāmanārāyaṇi','Kāmavardhini','Rāmapriya','Gamanaśrama','Viśvambhari','Śyāmaḷāṅgi','Ṣaṇmukhapriya','Simhēndramadhyamam','Hēmavati','Dharmavati','Nītimati','Kāntāmaṇi','Riṣabhapriya','Latāṅgi','Vāchaspati','Mēchakaḷyāṇi','Chitrāmbari','Sucharitra','Jyōtisvarūpiṇi','Dhātuvardhani','Nāsikābhūṣaṇi','Kōsalam','Rasikapriya'];
+  const MELA_ALIAS = {8:['Tōḍi','Thodi'],15:['Mayamalavagowla'],20:['Bhairavi scale'],22:[],28:[],29:['Śaṅkarābharaṇam','Sankarabharanam'],36:['Nāṭa scale'],39:[],45:['Śubhapantuvarāḷi'],51:['Pantuvarāḷi','Pantuvarali'],56:[],65:['Kalyāṇi','Kalyani'],64:[]};
+  const RG = [['R1','G1'],['R1','G2'],['R1','G3'],['R2','G2'],['R2','G3'],['R3','G3']];
+  const DN = [['D1','N1'],['D1','N2'],['D1','N3'],['D2','N2'],['D2','N3'],['D3','N3']];
+  function melaScale(n){
+    const i = (n - 1) % 36, m = n <= 36 ? 'M1' : 'M2', rg = RG[Math.floor(i / 6)], dn = DN[i % 6];
+    return ['S', rg[0], rg[1], m, 'P', dn[0], dn[1]];
+  }
+  const JANYA = [
+    // name, parent mēḷa, ārōhaṇam, avarōhaṇam, [aliases]
+    ['Mōhanam',28,'S R2 G3 P D2 S','S D2 P G3 R2 S',['Mohana']],
+    ['Hamsadhvani',29,'S R2 G3 P N3 S','S N3 P G3 R2 S'],
+    ['Hindōḷam',20,'S G2 M1 D1 N2 S','S N2 D1 M1 G2 S',['Malkauns']],
+    ['Madhyamāvati',22,'S R2 M1 P N2 S','S N2 P M1 R2 S'],
+    ['Śuddha Dhanyāsi',22,'S G2 M1 P N2 S','S N2 P M1 G2 S',['Udayaravichandrika']],
+    ['Ābhōgi',22,'S R2 G2 M1 D2 S','S D2 M1 G2 R2 S'],
+    ['Śrīrañjani',22,'S R2 G2 M1 D2 N2 S','S N2 D2 M1 G2 R2 S'],
+    ['Śrī',22,'S R2 M1 P N2 S','S N2 P D2 N2 P M1 R2 G2 R2 S',['Sri','Shree']],
+    ['Rītigauḷa',22,'S G2 R2 G2 M1 N2 D2 M1 N2 S','S N2 D2 M1 G2 M1 P M1 G2 R2 S'],
+    ['Kāpi',22,'S R2 M1 P N3 S','S N2 D2 N2 P M1 G2 R2 S'],
+    ['Bāgēśrī',22,'S G2 M1 D2 N2 S','S N2 D2 M1 P D2 G2 M1 R2 S',['Bageshri']],
+    ['Darbār',22,'S R2 M1 P D2 N2 S','S N2 S D2 P M1 R2 G2 R2 S',['Durbar']],
+    ['Nāyaki',22,'S R2 M1 P D2 N2 D2 P S','S N2 D2 P M1 R2 G2 R2 S'],
+    ['Mukhāri',22,'S R2 M1 P N2 D2 S','S N2 D1 P M1 G2 R2 S'],
+    ['Huseni',22,'S R2 G2 M1 P N2 D2 N2 S','S N2 D2 P M1 G2 R2 S'],
+    ['Ānandabhairavi',22,'S G2 R2 G2 M1 P D2 P S','S N2 D2 P M1 G2 R2 S'],
+    ['Kānaḍa',22,'S R2 G2 M1 D2 N2 S','S N2 P M1 G2 M1 R2 S',['Kanada']],
+    ['Śivarañjani',22,'S R2 G2 P D2 S','S D2 P G2 R2 S'],
+    ['Ābhēri',22,'S G2 M1 P N2 S','S N2 D2 P M1 G2 R2 S',['Bhimpalas']],
+    ['Brindāvana Sāraṅga',22,'S R2 M1 P N3 S','S N2 P M1 R2 G2 R2 S',['Brindavani']],
+    ['Sālaga Bhairavi',22,'S R2 M1 P D2 S','S N2 D2 P M1 G2 R2 S'],
+    ['Maṇiraṅgu',22,'S R2 M1 P N2 S','S N2 P M1 G2 R2 S'],
+    ['Dēvamanōhari',22,'S R2 M1 P D2 N2 S','S N2 D2 N2 P M1 R2 S'],
+    ['Bilahari',29,'S R2 G3 P D2 S','S N3 D2 P M1 G3 R2 S'],
+    ['Dēvagāndhāri',29,'S R2 M1 P D2 S','S N3 D2 P M1 G3 R2 S'],
+    ['Kēdāram',29,'S M1 G3 M1 P N3 S','S N3 P M1 G3 R2 S',['Kedaram']],
+    ['Bēgaḍa',29,'S G3 R2 G3 M1 P D2 P S','S N3 D2 P M1 G3 R2 S'],
+    ['Aṭāṇa',29,'S R2 M1 P N3 S','S N3 D2 P M1 P G3 R2 S',['Athana']],
+    ['Ārabhi',29,'S R2 M1 P D2 S','S N3 D2 P M1 G3 R2 S'],
+    ['Śuddha Sāvēri',29,'S R2 M1 P D2 S','S D2 P M1 R2 S'],
+    ['Kadanakutūhalam',29,'S R2 M1 D2 N3 G3 P S','S N3 D2 P M1 G3 R2 S'],
+    ['Kurañji',29,'S N3 S R2 G3 M1 P D2','D2 P M1 G3 R2 S N3 S',['Kurinji']],
+    ['Nīlāmbari',29,'S R2 G3 M1 P D2 P N3 S','S N3 P M1 G3 R2 G3 S'],
+    ['Nalinakānti',27,'S G3 R2 M1 P N3 S','S N3 P M1 G3 R2 S'],
+    ['Behāg',29,'S G3 M1 P N3 D2 N3 S','S N3 D2 P M2 G3 M1 G3 R2 S'],
+    ['Kāmbhōji',28,'S R2 G3 M1 P D2 S','S N2 D2 P M1 G3 R2 S N3 P D2 S',['Kambhoji','Kamboji']],
+    ['Khamās',28,'S M1 G3 M1 P D2 N2 S','S N2 D2 P M1 G3 R2 S',['Kamas']],
+    ['Kēdāragauḷa',28,'S R2 M1 P N2 S','S N2 D2 P M1 G3 R2 S'],
+    ['Nāṭakurañji',28,'S R2 G3 M1 N2 D2 N2 P D2 N2 S','S N2 D2 M1 G3 S'],
+    ['Sahāna',28,'S R2 G3 M1 P M1 D2 N2 S','S N2 S D2 N2 D2 P M1 G3 M1 R2 G3 R2 S'],
+    ['Yadukulakāmbhōji',28,'S R2 M1 P D2 S','S N2 D2 P M1 G3 R2 S'],
+    ['Surūṭṭi',28,'S R2 M1 P N2 D2 N2 S','S N2 D2 P M1 G3 P M1 R2 S',['Surutti']],
+    ['Dvijāvanti',28,'S R2 M1 G3 M1 P D2 S','S N2 D2 P M1 G3 R2 G2 R2 S',['Jaijaivanti']],
+    ['Kuntaḷavarāḷi',28,'S M1 P D2 N2 D2 S','S N2 D2 P M1 S'],
+    ['Vaḷaji',28,'S G3 P D2 N2 S','S N2 D2 P G3 S',['Valaji']],
+    ['Nāgasvarāvaḷi',28,'S G3 M1 P D2 S','S D2 P M1 G3 S'],
+    ['Sāma',28,'S R2 M1 P D2 S','S D2 P M1 G3 R2 S'],
+    ['Bahudāri',28,'S G3 M1 P D2 N2 S','S N2 P M1 G3 S'],
+    ['Dēś',28,'S R2 M1 P N3 S','S N2 D2 P M1 G3 R2 G3 S',['Desh','Des']],
+    ['Tilaṅg',28,'S G3 M1 P N3 S','S N2 P M1 G3 S',['Tilang']],
+    ['Mōhana Kaḷyāṇi',65,'S R2 G3 P D2 S','S N3 D2 P M2 G3 R2 S'],
+    ['Hamīr Kaḷyāṇi',65,'S P M2 P D2 N3 S','S N3 D2 P M2 M1 G3 P M1 R2 S'],
+    ['Yamunā Kaḷyāṇi',65,'S R2 G3 P M2 P D2 S','S D2 P M2 P G3 M1 R2 S'],
+    ['Sāraṅga',65,'S R2 G3 M2 P D2 N3 S','S N3 D2 P M2 R2 G3 M1 R2 S'],
+    ['Sunādavinōdini',65,'S G3 M2 D2 N3 S','S N3 D2 M2 G3 S'],
+    ['Amṛtavarṣiṇi',66,'S G3 M2 P N3 S','S N3 P M2 G3 S',['Amritavarshini']],
+    ['Saraswati',64,'S R2 M2 P D2 S','S N2 D2 P M2 R2 S'],
+    ['Hamsanādam',60,'S R2 M2 P D3 N3 S','S N3 D3 P M2 R2 S'],
+    ['Rañjani',59,'S R2 G2 M2 D2 S','S N3 D2 M2 G2 S R2 G2 S'],
+    ['Pūrvikaḷyāṇi',53,'S R1 G3 M2 P D2 P S','S N3 D2 P M2 G3 R1 S',['Poorvikalyani']],
+    ['Hamsānandi',53,'S R1 G3 M2 D2 N3 S','S N3 D2 M2 G3 R1 S',['Sohini']],
+    ['Varāḷi',39,'S G1 R1 G1 M2 P D1 N3 S','S N3 D1 P M2 G1 R1 S'],
+    ['Nāṭa',36,'S R3 G3 M1 P D3 N3 S','S N3 P M1 R3 S',['Nattai','Nata']],
+    ['Gambhīranāṭa',36,'S G3 M1 P N3 S','S N3 P M1 G3 S',['Gambhiranattai']],
+    ['Kalyāṇa Vasantam',21,'S G2 M1 D1 N3 S','S N3 D1 P M1 G2 R2 S'],
+    ['Bhairavi',20,'S R2 G2 M1 P D2 N2 S','S N2 D1 P M1 G2 R2 S'],
+    ['Jōnpuri',20,'S R2 M1 P D1 N2 S','S N2 D1 P M1 G2 R2 S',['Jaunpuri']],
+    ['Sāramati',20,'S R2 G2 M1 P D1 N2 S','S N2 D1 M1 G2 S'],
+    ['Āhiri',14,'S R1 S G3 M1 P D1 N2 S','S N2 D1 P M1 G3 R1 S'],
+    ['Sāvēri',15,'S R1 M1 P D1 S','S N3 D1 P M1 G3 R1 S'],
+    ['Malahari',15,'S R1 M1 P D1 S','S D1 P M1 G3 R1 S'],
+    ['Bauḷi',15,'S R1 G3 P D1 S','S N3 D1 P G3 R1 S',['Bowli']],
+    ['Gauḷa',15,'S R1 M1 P N3 S','S N3 P M1 R1 G3 M1 R1 S',['Gowla']],
+    ['Nādanāmakriya',15,'S R1 G3 M1 P D1 N3','N3 D1 P M1 G3 R1 S N3'],
+    ['Rēvagupti',15,'S R1 G3 P D1 S','S D1 P G3 R1 S'],
+    ['Lalitā',15,'S R1 G3 M1 D1 N3 S','S N3 D1 M1 G3 R1 S',['Lalitha']],
+    ['Jaganmōhini',15,'S G3 M1 P N3 S','S N3 P M1 G3 R1 S'],
+    ['Vasanta',17,'S M1 G3 M1 D2 N3 S','S N3 D2 M1 G3 R1 S',['Vasantha']],
+    ['Saurāṣṭram',17,'S R1 G3 M1 P D2 N3 S','S N3 D2 N3 D2 P M1 G3 R1 S'],
+    ['Bindumālini',16,'S G3 R1 G3 M1 P N2 S','S N2 S P M1 G3 R1 S'],
+    ['Malayamārutam',16,'S R1 G3 P D2 N2 S','S N2 D2 P G3 R1 S'],
+    ['Dhanyāsi',8,'S G2 M1 P N2 S','S N2 D1 P M1 G2 R1 S'],
+    ['Bhūpāḷam',8,'S R1 G2 P D1 S','S D1 P G2 R1 S'],
+    ['Punnāgavarāḷi',8,'N2 S R1 G2 M1 P D1 N2','N2 D1 P M1 G2 R1 S N2'],
+    ['Sindhubhairavi',10,'S R2 G2 M1 P D1 N2 S','S N2 D1 P M1 G2 R1 S'],
+    ['Rēvati',2,'S R1 M1 P N2 S','S N2 P M1 R1 S'],
+  ];
+  const CODE_IDX = {S:0,R1:1,R2:2,R3:3,G1:2,G2:3,G3:4,M1:5,M2:6,P:7,D1:8,D2:9,D3:10,N1:9,N2:10,N3:11};
+  const RAGAS = [];
+  // the names musicians use for some mēḷakartas, with the formal name kept as a search alias
+  const MELA_COMMON = {8:'Tōḍi', 29:'Śaṅkarābharaṇam', 65:'Kalyāṇi', 51:'Pantuvarāḷi'};
+  MELA_NAMES.forEach((formal, i) => {
+    const n = i + 1, sc = melaScale(n), aro = [...sc, 'S'].join(' '), ava = ['S', ...sc.slice(1).reverse(), 'S'].join(' ');
+    const name = MELA_COMMON[n] || formal;
+    RAGAS.push({name, aliases: [...(MELA_ALIAS[n] || []), formal], note: `Mēḷakarta ${n}${MELA_COMMON[n] ? ' · ' + formal : ''}`, aro, ava});
+  });
+  JANYA.forEach(([name, mel, aro, ava, al]) => RAGAS.push({name, aliases: al || [], note: `Janya of ${MELA_NAMES[mel - 1]} (${mel})`, aro, ava}));
+  RAGAS.forEach(r => { r.keys = [r.name, ...r.aliases].map(norm); });
+  function norm(s){
+    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+      .replace(/ow/g, 'au').replace(/sh/g, 's').replace(/([kgcjtdpb])h/g, '$1')
+      .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/w/g, 'v').replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
+  }
+  function lev(a, b){
+    const m = a.length, n = b.length, d = Array.from({length: m + 1}, (_, i) => [i]);
+    for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+  function searchRagas(q){
+    const k = norm(q); if (!k) return [];
+    const scored = [];
+    RAGAS.forEach(r => {
+      let best = 9;
+      r.keys.forEach(key => {
+        if (key === k) best = Math.min(best, 0);
+        else if (key.startsWith(k)) best = Math.min(best, 1);
+        else if (key.includes(k)) best = Math.min(best, 2);
+        else if (k.length >= 4){ const dd = lev(k, key.slice(0, k.length)); if (dd <= (k.length > 7 ? 2 : 1)) best = Math.min(best, 3 + dd); }
+      });
+      if (best < 9) scored.push([best, r]);
+    });
+    return scored.sort((a, b) => a[0] - b[0] || a[1].name.length - b[1].name.length).slice(0, 8).map(x => x[1]);
+  }
+  function parseScale(txt){
+    const toks = txt.replace(/[₀-₉]/g, c => '0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]).toUpperCase().split(/[\s,]+/).filter(Boolean);
+    if (!toks.length) return null;
+    const codes = [];
+    for (const t of toks){ if (!(t in CODE_IDX)) return null; codes.push(t); }
+    return codes;
+  }
+
+  // ---------- Sing: live pitch detection ----------
+  // YIN pitch detection on the microphone signal, then the pitch is placed against the 12 swarasthānas
+  // of the chosen śruti: which swara, which octave (mandra, madhya, tāra), and how many cents off.
+  let micStream = null, micSrc = null, analyser = null, micTimer = null, micBuf = null, micMode = null;
+  const trace = [];               // {t, c} cents above madhya Sa, or null for silence
+  const recent = [];
+  const TRACE_SECS = 8;
+  const swCents = SWARAS.map(sw => 1200 * Math.log2(sw.v));
+  // YIN (de Cheveigné & Kawahara, 2002): finds the repetition period of the voice.
+  // Returns the frequency and its aperiodicity (0 = perfectly periodic, so a confident reading).
+  function yin(buf, sr, n = buf.length){
+    const half = Math.floor(n / 2);
+    let rms = 0; for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / n); if (rms < 0.01) return null;
+    const minTau = Math.max(2, Math.floor(sr / 1100)), maxTau = Math.min(half - 1, Math.floor(sr / 60));
+    const d = new Float32Array(maxTau + 2);
+    for (let tau = 1; tau <= maxTau + 1; tau++){
+      let sum = 0;
+      for (let i = 0; i < half; i++){ const x = buf[i] - buf[i + tau]; sum += x * x; }
+      d[tau] = sum;
+    }
+    let run = 0; d[0] = 1;
+    for (let tau = 1; tau <= maxTau + 1; tau++){ run += d[tau]; d[tau] = run ? d[tau] * tau / run : 1; }
+    let tau = -1;
+    for (let t = minTau; t <= maxTau; t++){
+      if (d[t] < 0.15){ while (t + 1 <= maxTau && d[t + 1] < d[t]) t++; tau = t; break; }
+    }
+    if (tau < 0) return null;
+    const a = d[tau - 1], b = d[tau], c = d[tau + 1];
+    const shift = (a - 2 * b + c) ? (a - c) / (2 * (a - 2 * b + c)) : 0;
+    return {f: sr / (tau + shift), ap: b};
+  }
+  // Fast path for the swara detector: a short 43 ms window, halved in sample rate,
+  // read every 15 ms, so a note is caught within a few hundredths of a second.
+  let dec = null;
+  function yinFast(buf, sr){
+    const n = buf.length >> 1;
+    if (!dec || dec.length !== n) dec = new Float32Array(n);
+    for (let i = 0; i < n; i++) dec[i] = 0.5 * (buf[2 * i] + buf[2 * i + 1]);
+    return yin(dec, sr / 2, n);
+  }
+  function placeSwara(hz){
+    const c = 1200 * Math.log2(hz / saHz());
+    const oct = Math.floor(Math.round(c) / 1200);
+    let within = c - oct * 1200, best = 0;
+    for (let i = 1; i < swCents.length; i++) if (Math.abs(within - swCents[i]) < Math.abs(within - swCents[best])) best = i;
+    let octave = oct, idx = best;
+    if (idx === 12){ idx = 0; octave += 1; }      // upper Sa = Sa of the next octave
+    return {c, idx, octave, off: within - swCents[best]};
+  }
+  const OCT = {'-2':'two below mandra', '-1':'mandra', '0':'madhya', '1':'tāra', '2':'ati-tāra'};
+  const SUBS = '₀₁₂₃₄₅₆₇₈₉';
+  const CODE_NAME = {S:'Ṣaḍjam',R1:'Śuddha Ṛṣabham',R2:'Catuḥśruti Ṛṣabham',R3:'Ṣaṭśruti Ṛṣabham',G1:'Śuddha Gāndhāram',G2:'Sādhāraṇa Gāndhāram',G3:'Antara Gāndhāram',
+    M1:'Śuddha Madhyamam',M2:'Prati Madhyamam',P:'Pañcamam',D1:'Śuddha Dhaivatam',D2:'Catuḥśruti Dhaivatam',D3:'Ṣaṭśruti Dhaivatam',N1:'Śuddha Niṣādam',N2:'Kaiśiki Niṣādam',N3:'Kākali Niṣādam'};
+  const subOf = code => code.length > 1 ? SUBS[+code[1]] : '';
+  // plain = letters only, as Carnatic notation is written once the rāga is known
+  function labelFor(idx, octave, code, plain){
+    const mark = octave < 0 ? '\u0323' : octave > 0 ? '\u0307' : '';
+    if (code) return code[0] + mark + (plain ? '' : subOf(code));
+    if (idx === 0 && octave === 1) return 'Ṡ';
+    const sw = SWARAS[idx];
+    return (idx === 0 ? 'S' : sw.s) + mark + (plain ? '' : sw.sub);
+  }
+  // the rāga's swaras, as positions in the octave, each with its own name
+  let raga = null;
+  function placeAllowed(hz){
+    const c = 1200 * Math.log2(hz / saHz()), oct = Math.floor(c / 1200);
+    let best = null;
+    for (let o = oct - 1; o <= oct + 1; o++){
+      raga.allowed.forEach((a, pos) => {
+        const off = c - (o * 1200 + swCents[a.idx]);
+        if (!best || Math.abs(off) < Math.abs(best.off)) best = {c, idx: a.idx, code: a.code, octave: o, off, rank: o * raga.allowed.length + pos};
+      });
+    }
+    return best;
+  }
+  function micTick(){
+    if (!analyser) return;
+    analyser.getFloatTimeDomainData(micBuf);
+    if (micMode === 'find'){
+      const r = yin(micBuf, ctx.sampleRate), f = r && r.f;
+      let hz = null;
+      if (f && f > 60 && f < 1100){ recent.push(f); if (recent.length > 5) recent.shift(); }
+      else recent.length = 0;
+      if (recent.length >= 3){ const sorted = [...recent].sort((a, b) => a - b); hz = sorted[Math.floor(sorted.length / 2)]; }
+      findTick(hz); return;
+    }
+    if (micMode === 'raga'){ ragaTick(); return; }
+    swaraTick();
+  }
+
+  // ---- Swara detector: fast pitch, then a phrase decoder ----
+  // A swara is written down once the voice has dwelt on its position for DWELL seconds.
+  // Glides between swaras are not written; a repeated swara after a breath is written again.
+  const DWELL = 0.04;
+  const seg = {key: null, since: 0, emitted: null, lastVoiced: 0, lastHz: null, lastT: 0, octSusp: 0, lineBreak: true};
+  const phrase = [], marks = [];
+  const raw = [];
+  function swaraTick(){
+    const now = performance.now() / 1000;
+    const r = yinFast(micBuf, ctx.sampleRate);
+    let hz = null;
+    if (r && r.f > 60 && r.f < 1100){
+      let f = r.f;
+      // guard against the commonest error, a sudden jump of exactly an octave
+      if (seg.lastHz && now - seg.lastT < 0.15){
+        const jump = 1200 * Math.log2(f / seg.lastHz), octs = Math.round(jump / 1200);
+        if (octs && Math.abs(jump - octs * 1200) < 70){
+          if (++seg.octSusp < 4) f = f / Math.pow(2, octs); else seg.octSusp = 0;
+        } else seg.octSusp = 0;
+      }
+      raw.push(f); if (raw.length > 3) raw.shift();
+      hz = raw.length === 3 ? [...raw].sort((a, b) => a - b)[1] : f;
+      seg.lastHz = hz; seg.lastT = now;
+    } else if (!seg.lastT || now - seg.lastT > 0.05){ raw.length = 0; }
+
+    trace.push({t: now, c: hz ? 1200 * Math.log2(hz / saHz()) : null});
+    while (trace.length && trace[0].t < now - TRACE_SECS) trace.shift();
+    while (marks.length && marks[0].t < now - TRACE_SECS) marks.shift();
+
+    if (hz){
+      seg.lastVoiced = now;
+      const p = raga ? placeAllowed(hz) : placeSwara(hz);
+      const key = raga ? p.rank : p.octave * 12 + p.idx;
+      const near = Math.abs(p.off) <= (raga ? 55 : 45);
+      // a neighbour of the swara just written must come closer before it counts (no flicker at boundaries)
+      // a neighbour of the swara just written must be clearly closer than it (20 ¢ margin) before it counts
+      let sticky = false;
+      if (seg.emitted !== null && Math.abs(key - seg.emitted) === 1 && seg.emittedC != null)
+        sticky = Math.abs(p.c - seg.emittedC) - Math.abs(p.off) < 20;
+      if (!near || sticky){ if (!sticky) seg.key = null; }
+      else if (key !== seg.key){ seg.key = key; seg.since = now; }
+      else if (key !== seg.emitted && now - seg.since >= DWELL){ seg.emitted = key; seg.emittedC = p.octave * 1200 + swCents[p.idx]; emitSwara(p, seg.since); }
+      $('liveHz').textContent = `${hz.toFixed(1)} Hz · ${midiName(69 + 12 * Math.log2(hz / 440))} · ${p.off >= 0 ? '+' : '−'}${Math.abs(p.off).toFixed(0)} ¢ from ${labelFor(p.idx, p.octave, p.code)}`;
+      const nd = $('needle'); nd.style.opacity = 1; nd.style.left = `${50 + Math.max(-50, Math.min(50, p.off))}%`;
+    } else {
+      $('needle').style.opacity = 0.25;
+      if (now - seg.lastVoiced > 0.15){ seg.emitted = null; seg.key = null; }
+      if (now - seg.lastVoiced > 0.6) seg.lineBreak = true;
+    }
+    drawTrace(now);
+  }
+  function emitSwara(p, t){
+    const sw = SWARAS[p.idx], big = labelFor(p.idx, p.octave, p.code);
+    marks.push({t, c: p.octave * 1200 + swCents[p.idx], label: big});
+    $('liveSw').innerHTML = p.code ? big : `${big}${sw.alt && p.idx ? `<small>= ${sw.alt}</small>` : ''}`;
+    const nm = p.code ? CODE_NAME[p.code] : sw.names.replace('Tāra Ṣaḍjam', 'Ṣaḍjam');
+    $('liveName').textContent = `${nm} · ${OCT[p.octave] ?? (p.octave > 0 ? 'very high' : 'very low')}`;
+    swEls.forEach(el => el.classList.remove('live-on'));
+    const ladIdx = p.idx === 0 && p.octave === 1 ? 12 : p.idx;
+    if (swEls[ladIdx]) swEls[ladIdx].classList.add('live-on');
+    // notation: plain letters once a rāga is chosen, unless variants are asked for
+    const ta = $('nota'), plain = !!raga && !$('showVar').checked;
+    const txt = labelFor(p.idx, p.octave, p.code, plain);
+    if (ta.value && seg.lineBreak && !ta.value.endsWith('\n')) ta.value += '\n';
+    else if (ta.value && !ta.value.endsWith('\n')) ta.value += ' ';
+    ta.value += txt; seg.lineBreak = false;
+    ta.scrollTop = ta.scrollHeight;
+  }
+  function midiName(m){
+    const names = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'], r = Math.round(m);
+    return names[((r % 12) + 12) % 12] + (Math.floor(r / 12) - 1);
+  }
+  const tc = $('trace'), tg = tc.getContext('2d');
+  function sizeTrace(){ const r = tc.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; tc.width = r.width * dpr; tc.height = r.height * dpr; tg.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  window.addEventListener('resize', sizeTrace); sizeTrace();
+  function drawTrace(now = performance.now() / 1000){
+    const W = tc.clientWidth, H = tc.clientHeight;
+    if (!W) return;
+    tg.clearRect(0, 0, W, H);
+    // vertical range: mandra Pa to tāra Pa, widened to include what is being sung
+    let lo = -550, hi = 1750;
+    trace.forEach(p => { if (p.c != null){ lo = Math.min(lo, p.c - 120); hi = Math.max(hi, p.c + 120); } });
+    const L = 40, y = c => H - 10 - (c - lo) / (hi - lo) * (H - 20);
+    const lastC = trace.length && trace[trace.length - 1].c != null ? trace[trace.length - 1].c : null;
+    let nearC = null;
+    if (lastC != null){ const pl = placeSwara(saHz() * Math.pow(2, lastC / 1200)); nearC = pl.octave * 1200 + swCents[pl.idx]; }
+    tg.font = '600 12px Mukta, sans-serif'; tg.textBaseline = 'middle'; tg.textAlign = 'left';
+    for (let oct = Math.floor(lo / 1200) - 1; oct <= Math.ceil(hi / 1200); oct++){
+      SWARAS.slice(0, 12).forEach((sw, i) => {
+        const c = oct * 1200 + swCents[i]; if (c < lo || c > hi) return;
+        const major = i === 0 || i === 7, sung = nearC != null && Math.abs(c - nearC) < 1;
+        tg.strokeStyle = sung ? 'rgba(239,230,210,.45)' : major ? 'rgba(217,164,65,.45)' : 'rgba(157,151,168,.12)';
+        tg.lineWidth = major || sung ? 1.2 : 1;
+        tg.beginPath(); tg.moveTo(L, y(c)); tg.lineTo(W - 6, y(c)); tg.stroke();
+        if (major || sung){
+          tg.fillStyle = sung ? '#efe6d2' : '#d9a441';
+          const mark = oct < 0 ? '\u0323' : oct > 0 ? '\u0307' : '';
+          tg.fillText((i === 0 ? 'S' : sw.s) + mark + sw.sub, 8, y(c));
+        }
+      });
+    }
+    tg.strokeStyle = '#efe6d2'; tg.lineWidth = 2.2; tg.lineJoin = 'round';
+    tg.beginPath(); let pen = false;
+    trace.forEach(p => {
+      const x = L + (W - 6 - L) * (1 - (now - p.t) / TRACE_SECS);
+      if (p.c == null){ pen = false; return; }
+      pen ? tg.lineTo(x, y(p.c)) : tg.moveTo(x, y(p.c)); pen = true;
+    });
+    tg.stroke();
+    // swaras written by the phrase decoder, placed where each began
+    tg.font = '15px Marcellus, Georgia, serif'; tg.textAlign = 'center'; tg.textBaseline = 'bottom'; tg.fillStyle = '#d9a441';
+    let px = -99, py = -99;
+    marks.forEach(m => {
+      const x = L + (W - 6 - L) * (1 - (now - m.t) / TRACE_SECS), yy = y(m.c) - 6;
+      if (x <= L + 8 || (Math.abs(x - px) < 18 && Math.abs(yy - py) < 18)) return;
+      tg.fillText(m.label, x, yy); px = x; py = yy;
+    });
+    tg.textAlign = 'left'; tg.textBaseline = 'middle';
+    const lastP = trace.length ? trace[trace.length - 1] : null;
+    if (lastP && lastP.c != null){ tg.fillStyle = '#d9a441'; tg.beginPath(); tg.arc(W - 6, y(lastP.c), 4, 0, Math.PI * 2); tg.fill(); }
+  }
+  // Each panel has its own button; one microphone serves whichever is listening.
+  const MICUI = {
+    swara: {btn:'mic', txt:'micText', status: t => $('liveName').textContent = t, hint: t => $('micHint').textContent = t},
+    raga:  {btn:'rmic', txt:'rmicText', status: t => $('rdHeard').textContent = t, hint: t => $('rdHeard').textContent = t},
+    find:  {btn:'fmic', txt:'fmicText', status: t => $('fMeta').textContent = t, hint: t => $('fHint').textContent = t},
+  };
+  async function startMic(mode){
+    if (micStream) stopMic();
+    const ui = MICUI[mode];
+    unlockAudio();
+    if (mode === 'find' && state.playing){ stop(); }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      ui.status('This browser cannot reach the microphone here.');
+      ui.hint('Open Shruti from its own web address (your GitHub Pages link) in Safari or Chrome. Previews inside other apps block the microphone.');
+      return;
+    }
+    try {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+      micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:false}});
+    } catch (e){
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e2) {}
+      ui.status(e && e.name === 'NotAllowedError' ? 'Microphone access was not allowed.' : 'The microphone could not be opened.');
+      ui.hint('Allow the microphone for this site in your browser settings and try again. Inside the Claude preview the microphone is always blocked; open Shruti from your GitHub Pages link.');
+      return;
+    }
+    if (ctx.state !== 'running'){ try { await ctx.resume(); } catch (e) {} }
+    micMode = mode; recent.length = 0;
+    micSrc = ctx.createMediaStreamSource(micStream);
+    analyser = ctx.createAnalyser(); analyser.fftSize = mode === 'find' ? 4096 : 2048;
+    micSrc.connect(analyser);                 // listened to, never played back
+    micBuf = new Float32Array(analyser.fftSize);
+    raw.length = 0; seg.key = seg.emitted = seg.lastHz = null; seg.lastT = 0;
+    micTimer = setInterval(micTick, mode === 'find' ? 40 : 15);
+    $(ui.btn).setAttribute('aria-pressed', 'true'); $(ui.txt).textContent = 'Stop listening';
+    ui.status(mode === 'find' ? 'Listening… hum or sing naturally.' : mode === 'raga' ? 'Listening… sing your tune.' : 'Listening… sing a phrase.');
+  }
+  function stopMic(){
+    clearInterval(micTimer); micTimer = null;
+    try { micSrc && micSrc.disconnect(); } catch (e) {}
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
+    micStream = micSrc = analyser = null; micMode = null;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    swEls.forEach(el => el.classList.remove('live-on'));
+    ['mic', 'fmic', 'rmic'].forEach(id => $(id).setAttribute('aria-pressed', 'false'));
+    $('micText').textContent = 'Start listening'; $('fmicText').textContent = 'Start listening'; $('rmicText').textContent = 'Start listening';
+    $('needle').style.opacity = 0; $('liveSw').textContent = '–'; $('liveHz').textContent = '';
+    $('liveName').textContent = 'Tap Start listening, then sing.';
+    $('fNote').textContent = '–'; $('fMeta').textContent = 'Your voice, as you sing, appears here.';
+  }
+  $('mic').addEventListener('click', () => micMode === 'swara' ? stopMic() : startMic('swara'));
+  $('nClear').addEventListener('click', () => { $('nota').value = ''; marks.length = 0; seg.lineBreak = true; drawTrace(); });
+  $('nCopy').addEventListener('click', async () => {
+    const t = $('nota').value, b = $('nCopy');
+    try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+    catch (e) { $('nota').select(); b.textContent = 'Press ⌘C / Ctrl+C'; }
+    setTimeout(() => b.textContent = 'Copy', 1600);
+  });
+
+  // ---- rāga search ----
+  // the last S of an ārōhaṇam, or the first of an avarōhaṇam, is tāra Sa
+  const fmtScale = (str, up) => { const a = str.split(' '); return a.map((c, i) => {
+    const top = c === 'S' && ((up && i === a.length - 1 && i > 0) || (!up && i === 0 && a.length > 1 && a[a.length - 1] === 'S'));
+    return c[0] + (top ? '̇' : '') + subOf(c); }).join(' '); };
+  function setRaga(r){
+    if (!r){ raga = null; state.raga = ''; }
+    else {
+      const codes = [...new Set([...r.aro.split(' '), ...r.ava.split(' ')])];
+      const byIdx = new Map(); codes.forEach(c => { if (!byIdx.has(CODE_IDX[c])) byIdx.set(CODE_IDX[c], c); });
+      const allowed = [...byIdx.entries()].sort((a, b) => a[0] - b[0]).map(([idx, code]) => ({idx, code}));
+      raga = {...r, allowed}; state.raga = r.custom ? r.aro : r.name;
+    }
+    save(); showRaga(); seg.emitted = seg.key = null;
+  }
+  function showRaga(){
+    const info = $('ragaInfo');
+    swEls.forEach((el, i) => el.classList.toggle('off', !!raga && !raga.allowed.some(a => a.idx === (i === 12 ? 0 : i))));
+    if (!raga){ info.textContent = 'No rāga chosen: all 12 swarasthānas are listened for.'; $('ragaIn').value = ''; return; }
+    $('ragaIn').value = raga.custom ? raga.aro : raga.name;
+    info.innerHTML = `<b>${raga.custom ? 'Your scale' : raga.name}</b>${raga.note} · ārōhaṇam ${fmtScale(raga.aro, true)} · avarōhaṇam ${fmtScale(raga.ava, false)}`;
+  }
+  let suggIdx = 0, suggList = [];
+  const customRaga = sc => ({name: 'Use this scale', custom: true, note: 'Your own scale', aro: sc.join(' '), ava: [...sc].reverse().join(' ')});
+  function openSugg(){
+    const q = $('ragaIn').value.trim(), box = $('sugg');
+    const sc = parseScale(q);
+    suggList = sc ? [customRaga(sc)] : searchRagas(q);
+    suggIdx = 0;
+    if (!q || !suggList.length){
+      box.innerHTML = q ? '<button disabled><span class="mt" style="margin:0">No match. Try another spelling, or type its scale, e.g. S R2 G3 P D2</span></button>' : '';
+      box.classList.toggle('open', !!q); $('ragaIn').setAttribute('aria-expanded', String(!!q)); return;
+    }
+    box.innerHTML = suggList.map((r, i) => `<button role="option" aria-selected="${i === 0}" data-i="${i}"><span class="nm">${r.name}</span><span class="mt">${r.note}</span><span class="sc">${fmtScale(r.aro, true)} &nbsp;·&nbsp; ${fmtScale(r.ava, false)}</span></button>`).join('');
+    box.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('mousedown', e => { e.preventDefault(); pick(+b.dataset.i); }));
+    box.classList.add('open'); $('ragaIn').setAttribute('aria-expanded', 'true');
+  }
+  function closeSugg(){ $('sugg').classList.remove('open'); $('ragaIn').setAttribute('aria-expanded', 'false'); }
+  function pick(i){ const r = suggList[i]; if (r){ setRaga(r); closeSugg(); $('ragaIn').blur(); } }
+  $('ragaIn').addEventListener('input', openSugg);
+  $('ragaIn').addEventListener('focus', () => { if ($('ragaIn').value) $('ragaIn').select(); });
+  $('ragaIn').addEventListener('blur', () => setTimeout(() => { closeSugg(); showRaga(); }, 150));
+  $('ragaIn').addEventListener('keydown', e => {
+    const btns = $('sugg').querySelectorAll('button[data-i]');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault(); if (!btns.length) return;
+      suggIdx = (suggIdx + (e.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length;
+      btns.forEach((b, i) => b.setAttribute('aria-selected', String(i === suggIdx)));
+    } else if (e.key === 'Enter'){ e.preventDefault(); pick(suggIdx); }
+    else if (e.key === 'Escape'){ closeSugg(); $('ragaIn').blur(); }
+  });
+  $('ragaClear').addEventListener('click', () => setRaga(null));
+  // ---- Rāga detector ----
+  // Listens chromatically (all 12 positions), keeping: how long the voice rests on each position,
+  // and, each time a new swara is reached, whether it came from below (going up) or above (coming down).
+  // Every rāga is then scored on how well its ārōhaṇam and avarōhaṇam account for what was sung.
+  const rd = {hist: new Array(12).fill(0), up: new Array(12).fill(0), down: new Array(12).fill(0), total: 0,
+    key: null, since: 0, emitted: null, emittedC: null, lastC: null, lastT: 0, lastVoiced: 0, lastHz: null, raw: [], drawT: 0};
+  const RD_LABELS = ['S','R₁','R₂','G₂','G₃','M₁','M₂','P','D₁','D₂','N₂','N₃'];   // the commoner name at each shared position
+  const rdBars = RD_LABELS.map(l => { const d = document.createElement('div'); $('rdHist').appendChild(d);
+    const s2 = document.createElement('span'); s2.textContent = l; $('rdLab').appendChild(s2); return d; });
+  // shared positions carry two names; the shown name follows the best-matching rāga
+  function ragaTick(){
+    const now = performance.now() / 1000, dt = rd.lastT ? Math.min(0.05, now - rd.lastT) : 0.015; rd.lastT = now;
+    const r = yinFast(micBuf, ctx.sampleRate);
+    let hz = null;
+    if (r && r.f > 60 && r.f < 1100){
+      let f = r.f;
+      if (rd.lastHz){ const j = 1200 * Math.log2(f / rd.lastHz), o = Math.round(j / 1200); if (o && Math.abs(j - o * 1200) < 70) f /= Math.pow(2, o); }
+      rd.raw.push(f); if (rd.raw.length > 3) rd.raw.shift();
+      hz = rd.raw.length === 3 ? [...rd.raw].sort((a, b) => a - b)[1] : f; rd.lastHz = hz;
+    } else rd.raw.length = 0;
+    if (hz){
+      rd.lastVoiced = now;
+      const p = placeSwara(hz), idx = p.idx % 12, key = p.octave * 12 + p.idx, c = p.octave * 1200 + swCents[p.idx];
+      if (Math.abs(p.off) <= 40){
+        rd.hist[idx] += dt; rd.total += dt;
+        if (key !== rd.key){ rd.key = key; rd.since = now; }
+        else if (key !== rd.emitted && now - rd.since >= DWELL){
+          if (rd.emittedC != null){ if (c > rd.emittedC) rd.up[idx]++; else rd.down[idx]++; }
+          rd.emitted = key; rd.emittedC = c;
+        }
+      } else rd.key = null;
+    } else if (now - rd.lastVoiced > 0.15){ rd.key = null; rd.emitted = null; }
+    if (now - rd.drawT > 0.5){ rd.drawT = now; showRagaGuess(); }
+  }
+  const setOf = str => new Set(str.split(' ').map(c => CODE_IDX[c] % 12));
+  RAGAS.forEach(r => { r.aroSet = setOf(r.aro); r.avaSet = setOf(r.ava); r.all = new Set([...r.aroSet, ...r.avaSet]); r.sig = [...r.all].sort((a, b) => a - b).join(','); });
+  function scoreRagas(){
+    const T = rd.total, used = rd.hist.map(h => h >= Math.max(0.35, 0.025 * T));
+    const moves = rd.up.reduce((a, b) => a + b, 0) + rd.down.reduce((a, b) => a + b, 0);
+    const res = RAGAS.map(r => {
+      let inside = 0; rd.hist.forEach((h, i) => { if (r.all.has(i)) inside += h; });
+      const coverage = T ? inside / T : 0;
+      let missing = 0; r.all.forEach(i => { if (!used[i]) missing++; });
+      let wrongDir = 0; for (let i = 0; i < 12; i++){ if (!r.aroSet.has(i)) wrongDir += rd.up[i]; if (!r.avaSet.has(i)) wrongDir += rd.down[i]; }
+      const dirPen = moves ? wrongDir / moves : 0;
+      // shape: a swara heard only coming down suits a rāga that leaves it out of its ārōhaṇam
+      // (Bilahari's Ma and Ni), and the reverse; a rāga that expects it both ways loses a little.
+      let shape = 0;
+      r.all.forEach(i => { if (!i) return; const u = rd.up[i], d = rd.down[i];
+        if (!r.aroSet.has(i) && u === 0 && d >= 2) shape += 3;
+        if (!r.avaSet.has(i) && d === 0 && u >= 2) shape += 3;
+        if (r.aroSet.has(i) && u === 0 && d >= 3) shape -= 2;
+        if (r.avaSet.has(i) && d === 0 && u >= 3) shape -= 2; });
+      const score = 100 * coverage - 9 * missing - 25 * dirPen + shape;
+      return {r, score, coverage, missing, dirPen, shape};
+    }).sort((a, b) => b.score - a.score);
+    return {res, used};
+  }
+  function showRagaGuess(){
+    const T = rd.total, mx = Math.max(0.001, ...rd.hist);
+    const {res, used} = scoreRagas();
+    rdBars.forEach((d, i) => { d.style.height = `${Math.max(3, rd.hist[i] / mx * 100)}%`; d.classList.toggle('used', used[i]); });
+    const heard = RD_LABELS.filter((_, i) => used[i]);
+    $('rdHeard').innerHTML = T < 3 ? `Listening… ${T.toFixed(0)} s of steady singing so far.` :
+      `Swaras heard: <b>${heard.join(' ')}</b> · ${T.toFixed(0)} s of steady singing`;
+    const box = $('rdCands');
+    if (T < 8){ box.innerHTML = `<div class="rd-empty">Keep singing… guesses appear after about 8 seconds of steady notes (${T.toFixed(0)} s so far).</div>`; return; }
+    // group rāgas that share exactly the same swaras
+    const groups = [], seen = new Map();
+    for (const x of res){
+      if (seen.has(x.r.sig)){ const g = seen.get(x.r.sig); if (Math.abs(g.best.score - x.score) < 6) g.others.push(x); continue; }
+      const g = {best: x, others: []}; seen.set(x.r.sig, g); groups.push(g);
+      if (groups.length >= 5) break;
+    }
+    const top = groups[0].best.score;
+    box.innerHTML = groups.map((g, k) => {
+      const x = g.best, fit = Math.max(0, Math.min(99, Math.round(x.score)));
+      const why = [x.missing ? `${x.missing} of its swaras not yet heard` : 'all its swaras heard',
+        x.coverage < 0.97 ? `${Math.round((1 - x.coverage) * 100)}% of your singing falls outside it` : '',
+        x.dirPen > 0.08 ? 'some swaras used in the wrong direction' : '', x.shape >= 3 ? 'its ārōhaṇam–avarōhaṇam shape matches' : ''].filter(Boolean).join(' · ');
+      const also = g.others.length ? `<span class="also">Same swaras: ${g.others.slice(0, 4).map(o => o.r.name).join(', ')}</span>` : '';
+      return `<div class="cand${k === 0 ? ' first' : ''}"><span class="nm">${x.r.name}</span><button class="ghost use" data-n="${x.r.name}">Use</button>
+        <span class="sc">${x.r.note} · ${fmtScale(x.r.aro, true)} · ${fmtScale(x.r.ava, false)}</span>
+        <span class="sc">Match ${fit} · ${why}</span>${also}</div>`;
+    }).join('');
+    box.querySelectorAll('.use').forEach(b => b.addEventListener('click', () => {
+      const r = RAGAS.find(z => z.name === b.dataset.n); if (r){ setRaga(r); document.querySelector('[aria-labelledby=singLabel]').scrollIntoView({behavior:'smooth', block:'start'}); }
+    }));
+  }
+  $('rdReset').addEventListener('click', () => {
+    rd.hist.fill(0); rd.up.fill(0); rd.down.fill(0); rd.total = 0; rd.key = rd.emitted = rd.emittedC = null;
+    showRagaGuess(); $('rdHeard').textContent = 'Set your kaṭṭai, start the tambura, then sing a tune for 20 seconds or more.';
+    $('rdCands').innerHTML = '<div class="rd-empty">Possible rāgas will appear here as Shruti hears more of your tune.</div>';
+  });
+  showRagaGuess();
+  $('rdHeard').textContent = 'Set your kaṭṭai, start the tambura, then sing a tune for 20 seconds or more.';
+  $('rdCands').innerHTML = '<div class="rd-empty">Possible rāgas will appear here as Shruti hears more of your tune.</div>';
+
+  // ---- collapsible tools ----
+  document.querySelectorAll('.info').forEach(b => {
+    b.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();   // the info button never opens or closes the panel
+      const w = b.parentElement, on = !w.classList.contains('show');
+      document.querySelectorAll('.info-wrap.show').forEach(x => { x.classList.remove('show'); x.firstElementChild.setAttribute('aria-expanded', 'false'); });
+      if (on){ w.classList.add('show'); b.setAttribute('aria-expanded', 'true'); }
+    });
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.info-wrap')) document.querySelectorAll('.info-wrap.show').forEach(x => x.classList.remove('show')); });
+  const TOOL_MODE = {pitchTool: 'find', swaraTool: 'swara', ragaTool: 'raga'};
+  document.querySelectorAll('details.tool').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open && micMode === TOOL_MODE[d.id]) stopMic();          // closing a tool stops its listening
+    if (d.open && d.id === 'swaraTool'){ sizeTrace(); drawTrace(); }
+  }));
+
+  // restore the last rāga
+  if (state.raga){
+    const sc = parseScale(state.raga);
+    const r = sc ? customRaga(sc) : RAGAS.find(x => x.name === state.raga);
+    if (r) setRaga(r); else showRaga();
+  } else showRaga();
+
+  $('fmic').addEventListener('click', () => micMode === 'find' ? stopMic() : startMic('find'));
+  $('rmic').addEventListener('click', () => micMode === 'raga' ? stopMic() : startMic('raga'));
+
+  // ---- Find your pitch: no tambura, no Sa. Just where the voice naturally sits.
+  // Steady stretches only (the last few readings agree within 40 cents), so slides and breaks
+  // do not pull the average. The result is the median, shown as a note, in Hz and as a kaṭṭai.
+  const found = [];                       // midi values (fractional) of steady moments
+  const steady = [];
+  function foldToKattai(m){
+    let f = m; while (f > 59.5) f -= 12; while (f < 44.5) f += 12;
+    const r = Math.round(f); return {midi: r, off: (f - r) * 100, k: KATTAI.find(x => x.midi === r), shift: Math.round((m - f) / 12)};
+  }
+  const kLabel = k => `${k.low ? 'low ' : ''}${k.k} kaṭṭai`;
+  function findTick(hz){
+    if (!hz){ steady.length = 0; return; }
+    const m = 69 + 12 * Math.log2(hz / 440);
+    const fk = foldToKattai(m);
+    $('fNote').textContent = midiName(m);
+    $('fMeta').textContent = `${hz.toFixed(1)} Hz · ${kLabel(fk.k)}${fk.shift ? (fk.shift > 0 ? ' (an octave up)' : ' (an octave down)') : ''} · ${fk.off >= 0 ? '+' : '−'}${Math.abs(fk.off).toFixed(0)} ¢`;
+    steady.push(m); if (steady.length > 6) steady.shift();
+    if (steady.length === 6 && Math.max(...steady) - Math.min(...steady) < 0.4){ found.push(m); showFound(); }
+  }
+  let foundK = null;
+  function showFound(){
+    const n = found.length;
+    if (n < 25){ $('fWhy').textContent = `Listening… ${Math.round(n / 25 * 100)}% of a first reading.`; drawHist(); return; }
+    const sorted = [...found].sort((a, b) => a - b), med = sorted[Math.floor(n / 2)];
+    const hz = 440 * Math.pow(2, (med - 69) / 12), fk = foldToKattai(med);
+    foundK = fk.k;
+    $('fResult').textContent = `${kLabel(fk.k)} · ${fk.k.note}`;
+    const oct = fk.shift ? ` You sang it ${Math.abs(fk.shift) === 1 ? 'an octave' : Math.abs(fk.shift) + ' octaves'} ${fk.shift > 0 ? 'higher' : 'lower'}, at ${midiName(med)}.` : '';
+    $('fWhy').textContent = `Your voice settles around ${hz.toFixed(0)} Hz (${midiName(med)}, ${fk.off >= 0 ? '+' : '−'}${Math.abs(fk.off).toFixed(0)} ¢), from ${(n * 0.04).toFixed(0)} seconds of steady singing.${oct}`;
+    $('fUse').disabled = false; $('fUse').textContent = `Use ${kLabel(fk.k)} as my Sa`;
+    drawHist();
+  }
+  const histEls = KATTAI.map(k => { const d = document.createElement('div'); $('fHist').appendChild(d);
+    const l = document.createElement('span'); l.textContent = k.k; if (k.low){ l.style.opacity = .55; l.title = 'low ' + k.k; } $('fHistLab').appendChild(l); return d; });
+  function drawHist(){
+    const counts = KATTAI.map(() => 0);
+    found.forEach(m => { const fk = foldToKattai(m); const i = KATTAI.indexOf(fk.k); if (i >= 0) counts[i]++; });
+    const mx = Math.max(1, ...counts), top = counts.indexOf(Math.max(...counts));
+    histEls.forEach((d, i) => { d.style.height = `${Math.max(3, counts[i] / mx * 100)}%`; d.classList.toggle('top', found.length >= 25 && i === top); });
+  }
+  drawHist();
+  $('fUse').addEventListener('click', () => { if (foundK){ setKattai(foundK.id); keyEls[foundK.id].scrollIntoView({block:'nearest', behavior:'smooth'}); } });
+  $('fReset').addEventListener('click', () => {
+    found.length = 0; steady.length = 0; foundK = null;
+    $('fResult').textContent = 'Not yet heard'; $('fWhy').textContent = 'Sing for a few seconds to see where your voice settles.';
+    $('fUse').disabled = true; $('fUse').textContent = 'Use as my Sa'; drawHist();
+  });
+  drawTrace();
 
   render();
 })();
