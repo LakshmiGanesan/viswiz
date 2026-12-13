@@ -346,11 +346,12 @@ const SOL = {1:["ta"],2:["ta","ka"],3:["ta","ki","ta"],4:["ta","ka","di","mi"],5
              7:["ta","ki","ta","ta","ka","di","mi"],9:["ta","ka","di","mi","ta","ka","ta","ki","ta"]};
 const FINGERS = ["Little finger","Ring finger","Middle finger","Index finger","Thumb","Little finger","Ring finger","Middle finger"];
 const HEARD = {"4-1":"Ādi Tāḷam, the most common tāḷa in concerts","3-3":"The form of Jhampa usually heard","5-2":"The form of Aṭa usually heard"};
-/* Beyond the 35: beats = how the hand keeps it; phrases = how it is recited */
+/* Beyond the 35: beats = how the hand keeps it; phrases = how it is recited; sol (optional) = syllables per phrase when they differ from SOL */
 const BEYOND = [
   {id:"khanda",label:"Khaṇḍa Chāpu",beats:[2,3],phrases:[2,3],name:"Khaṇḍa Chāpu",note:"A Chāpu tāḷa, outside the 35 and kept by beats rather than aṅgas. Five counts, 2 + 3: ta-ka · ta-ki-ta."},
   {id:"misra",label:"Miśra Chāpu",beats:[3,2,2],phrases:[3,4],name:"Miśra Chāpu",note:"Outside the 35, kept by beats. Seven counts, 3 + 4: ta-ki-ta · ta-ka-di-mi, with the four often felt as 2 + 2."},
   {id:"viloma",label:"Viloma Chāpu",beats:[2,2,3],phrases:[4,3],name:"Viloma Chāpu",note:"Miśra Chāpu reversed: 4 + 3, ta-ka-di-mi · ta-ki-ta."},
+  {id:"sankirna",label:"Saṅkīrṇa Chāpu",beats:[2,2,2,3],phrases:[2,2,2,3],sol:[["ta","ka"],["di","mi"],["ta","ka"],["ta","ki","ta"]],name:"Saṅkīrṇa Chāpu",note:"Outside the 35, kept by beats. Nine counts, 2 + 2 + 2 + 3: ta-ka · di-mi · ta-ka · ta-ki-ta."},
   {id:"rupaka3",label:"Rūpaka, 3 beats",beats:[2,2,2],phrases:[2,2,2],name:"Rūpaka, as often kept",note:"The six counts of Chaturasra Rūpaka (2 + 4), kept in practice as three beats of two counts. Both readings are worth knowing."}
 ];
 
@@ -363,7 +364,7 @@ function build(){
   if (st.group){
     const x = BEYOND.find(b=>b.id===st.group);
     x.beats.forEach((len, gi) => { for (let i=0;i<len;i++) c.push({a:"G",gi,len,kind:i?"hold":"beat",g:i?"Hold":"Beat",lab:`Beat of ${len}`}); });
-    x.phrases.forEach((len, pi) => SOL[len].forEach((s,i)=>k.push({s, brk: i===0 && pi>0})));
+    x.phrases.forEach((len, pi) => ((x.sol && x.sol[pi]) || SOL[len]).forEach((s,i)=>k.push({s, brk: i===0 && pi>0})));
   } else {
     const j = JATIS[st.jati];
     [...TALAS[st.tala].angas].forEach((a, gi) => {
