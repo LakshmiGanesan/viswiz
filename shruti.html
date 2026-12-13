@@ -79,6 +79,7 @@ h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margi
 /* controls */
 .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#tuning{grid-template-columns:repeat(3,1fr)}
 .seg button{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ivory);font-family:var(--body);
   padding:10px 6px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .seg button .t{font-size:16px;font-weight:600}
@@ -306,6 +307,7 @@ footer .fine{font-size:12px;opacity:.75}
       <div class="seg" id="tuning">
         <button data-t="pa" aria-pressed="true"><span class="t">Pa</span><span class="d">Pañcama</span></button>
         <button data-t="ma" aria-pressed="false"><span class="t">Ma</span><span class="d">Madhyama</span></button>
+        <button data-t="sa" aria-pressed="false"><span class="t">Sa only</span><span class="d">No Pa</span></button>
       </div>
       <p class="hint" id="tuneHint">The default. Pa is the 3rd harmonic of Sa, so it blends into the drone.</p>
     </div>
@@ -491,6 +493,7 @@ footer .fine{font-size:12px;opacity:.75}
   const TUNINGS = {
     pa:{name:'Pa', full:'mandra Pa', ratio:3/4, hint:'The default. Pa is the 3rd harmonic of Sa, so it blends into the drone.'},
     ma:{name:'Ma', full:'mandra Ma', ratio:2/3, hint:'For rāgas without Pa, such as Hindōḷam or Śrīrañjani. The string is tuned to mandra Ma, a fifth below Sa.'},
+    sa:{name:'Sa', full:'madhya Sa', ratio:1, hint:'Every string sounds Sa, so no Pa is heard. For rāgas without Pa, such as Hindōḷam, where a Pa from the tambura would sound like an outside note.'},
   };
   // 12 swarasthānas, just-intonation ratios. Shared positions carry two names.
   const SWARAS = [
@@ -513,7 +516,7 @@ footer .fine{font-size:12px;opacity:.75}
   try {
     const saved = JSON.parse(localStorage.getItem('shruti-settings-v2') || 'null');
     if (saved && KATTAI.some(x => x.id === saved.kattai)) Object.assign(state, saved, {playing:false});
-    if (!TUNINGS[state.tuning]) state.tuning = 'pa';
+    state.tuning = 'pa';   // always open on Pañcama; Ma and Sa only are chosen by hand each time
   } catch (e) {}
   const save = () => { try { const {playing, ...rest} = state; localStorage.setItem('shruti-settings-v2', JSON.stringify(rest)); } catch (e) {} };
 
@@ -987,7 +990,7 @@ footer .fine{font-size:12px;opacity:.75}
       const bx = stringX(i, bridgeY);
       g2.beginPath(); g2.moveTo(bx - 5, bridgeY + 1); g2.lineTo(bx + 5, bridgeY - 1); g2.stroke();
       // label under the bridge
-      const label = (i === 0 || i === 3) ? `${names[i]}̣` : names[i];
+      const label = (i === 3 || (i === 0 && state.tuning !== 'sa')) ? `${names[i]}̣` : names[i];
       g2.font = '600 14px Mukta, sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'alphabetic';
       g2.fillStyle = e > 0.08 ? '#3a2410' : 'rgba(58,36,16,.55)';
       g2.fillText(label, stringX(i, H - 14) + (i - 1.5) * 4, H - 12);
