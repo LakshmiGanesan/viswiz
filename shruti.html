@@ -195,7 +195,25 @@ input[type=range]{width:100%;accent-color:var(--brass)}
 .cand .nm{font-family:var(--display);font-size:20px;color:var(--ivory)}
 .cand .pc{font-size:13px;color:var(--brass);font-variant-numeric:tabular-nums;text-align:right}
 .cand .sc,.cand .also{grid-column:1 / -1;font-size:12px;color:var(--muted)}
-.cand .use{grid-column:2;grid-row:1 / span 2;align-self:center}
+.cand .acts{grid-column:2;grid-row:1 / span 2;align-self:center;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cand .ltag{font-family:var(--body);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--brass);border:1px solid rgba(217,164,65,.5);border-radius:999px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+.rd-learn{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.rd-mode{margin-top:12px;max-width:460px}
+.rd-mode .hint{margin-top:8px}
+#ragaTool:not(.learning) .cand .learn{display:none}
+#ragaTool:not(.learning) .rd-import{display:none}
+#ragaTool.learning .rd-seg button[data-m="learn"][aria-pressed="true"]{border-color:var(--brass)}
+.rd-msg{margin:0;font-size:14px;color:var(--ivory);min-height:1.2em}
+.rd-learned{font-size:13px;line-height:2}
+.rd-learned .muted{color:var(--muted)}
+.lchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:0 4px 0 10px;margin-right:4px;color:var(--ivory)}
+.lchip .x{appearance:none;border:none;background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:0 4px;line-height:1}
+.linkbtn{appearance:none;border:none;background:none;color:var(--brass);font-family:var(--body);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;padding:0 4px}
+.rd-import{display:flex;gap:8px;align-items:flex-start}
+.rd-import[hidden]{display:none}
+#ragaTool:not(.learning) .also .alsoBtn{color:var(--muted);text-decoration:none;cursor:pointer}
+.also .alsoBtn{font-size:12px;padding:0 2px}
+.rd-import textarea{flex:1;background:#161927;border:1px solid var(--line);border-radius:10px;color:var(--ivory);font-family:var(--body);font-size:13px;padding:8px}
 .rd-empty{font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:14px}
 @media (max-width:640px){ .rd-body{grid-template-columns:1fr} }
 /* collapsible listening tools */
@@ -408,13 +426,20 @@ footer .fine{font-size:12px;opacity:.75}
       <span class="sub">Guess the rāga of a tune · tambura on</span>
       <span class="info-wrap">
         <button class="info" type="button" aria-label="How to use the Rāga detector" aria-expanded="false">i</button>
-        <span class="infocard" role="tooltip"><span class="ic-t">Getting started</span><ol><li>Set your kaṭṭai and start the tambura.</li><li>Wear headphones if you can.</li><li>Tap <b>Start listening</b> and sing the tune for 20 seconds or more, through its range.</li><li>Tap <b>Use</b> on a suggestion to notate in that rāga.</li></ol></span>
+        <span class="infocard" role="tooltip"><span class="ic-t">Getting started</span><ol><li>Set your kaṭṭai and start the tambura.</li><li>Wear headphones if you can.</li><li>Tap <b>Start listening</b> and sing the tune for 20 seconds or more, through its range.</li><li>To teach it, switch to <b>Learning</b>, sing a rāga you know, and tap <b>Keep</b> when Shruti suggests it. <b>Notate</b> sends a rāga to the Swara detector.</li></ol></span>
       </span>
       <span class="chev" aria-hidden="true"></span>
     </summary>
     <div class="tool-body">
-    <p class="beta-note"><b>Beta, still being refined.</b> A trained ear recognises a rāga from its gamakas and characteristic phrases. This detector only compares the swaras you rest on, and which way you reach them, with each rāga's scale, so rāgas that live in their movement are often missed. It also chooses only from a limited starting set: the 72 mēḷakartas and 109 janya rāgas, with <a href="https://ragasurabhi.com/carnatic-music/ragas.html">Rāga Surabhi</a> as the reference for their scales. Treat its suggestions as a starting point.</p>
+    <p class="beta-note"><b>Beta, still being refined.</b> A trained ear recognises a rāga from its gamakas and characteristic phrases. This detector only compares the swaras you rest on, and which way you reach them, with each rāga's scale, so rāgas that live in their movement are often missed. It also chooses only from a limited starting set: the 72 mēḷakartas and 109 janya rāgas, with <a href="https://ragasurabhi.com/carnatic-music/ragas.html">Rāga Surabhi</a> as the reference for their scales. Treat its suggestions as a starting point. In Learning mode it learns from you: sing phrases or songs in a rāga you know, and when Shruti suggests that rāga, tap <b>Keep</b>. Later takes are compared with the ones you kept. What it learns stays in this browser.</p>
     <div class="tool-start"><button class="mic" id="rmic" aria-pressed="false"><span class="recdot"></span><span id="rmicText">Start listening</span></button></div>
+    <div class="rd-mode">
+      <div class="seg rd-seg" role="group" aria-label="Rāga detector mode">
+        <button type="button" data-m="listen" aria-pressed="true"><span class="t">Listening</span><span class="d">It guesses on its own</span></button>
+        <button type="button" data-m="learn" aria-pressed="false"><span class="t">Learning</span><span class="d">You teach it your singing</span></button>
+      </div>
+      <p class="hint" id="rdModeHint">Sing any tune. Shruti suggests rāgas using their scales and what it has learned from you.</p>
+    </div>
     <div class="rd-body">
       <div>
         <div class="rd-hist" id="rdHist" aria-hidden="true"></div>
@@ -422,7 +447,15 @@ footer .fine{font-size:12px;opacity:.75}
         <div class="rd-heard" id="rdHeard">Set your kaṭṭai, start the tambura, then sing a tune for 20 seconds or more.</div>
         <div class="btnrow" style="margin-top:10px"><button class="ghost" id="rdReset">Start again</button></div>
       </div>
-      <div class="cands" id="rdCands" aria-live="polite"><div class="rd-empty">Possible rāgas will appear here as Shruti hears more of your tune.</div></div>
+      <div class="cands" id="rdCands" aria-live="off"><div class="rd-empty">Possible rāgas will appear here as Shruti hears more of your tune.</div></div>
+    </div>
+    <div class="rd-learn">
+      <p class="rd-msg" id="rdLearnMsg" aria-live="polite"></p>
+      <div class="rd-learned" id="rdLearned"></div>
+      <div class="rd-import" id="rdImportBox" hidden>
+        <textarea id="rdImportText" rows="3" placeholder="Paste the text you copied with Copy learning"></textarea>
+        <button class="ghost" id="rdImportApply">Add to Shruti</button>
+      </div>
     </div>
     <p class="hint">Shruti notes how long you rest on each swarasthāna and whether you reach it going up or coming down, then compares that with the ārōhaṇam and avarōhaṇam of every rāga it knows. The match score only ranks rāgas against one another; it is not a measure of certainty. Rāgas with the same swaras can only be told apart by their phrases and gamakas, so they are shown together.</p>
     </div>
@@ -1460,8 +1493,8 @@ footer .fine{font-size:12px;opacity:.75}
   // Listens chromatically (all 12 positions), keeping: how long the voice rests on each position,
   // and, each time a new swara is reached, whether it came from below (going up) or above (coming down).
   // Every rāga is then scored on how well its ārōhaṇam and avarōhaṇam account for what was sung.
-  const rd = {hist: new Array(12).fill(0), up: new Array(12).fill(0), down: new Array(12).fill(0), total: 0,
-    key: null, since: 0, emitted: null, emittedC: null, lastC: null, lastT: 0, lastVoiced: 0, lastHz: null, raw: [], drawT: 0};
+  const rd = {hist: new Array(12).fill(0), up: new Array(12).fill(0), down: new Array(12).fill(0), trans: new Array(144).fill(0), total: 0,
+    key: null, since: 0, emitted: null, emittedC: null, emittedIdx: null, lastC: null, lastT: 0, lastVoiced: 0, lastHz: null, raw: [], drawT: 0, learnedThisTake: null};
   const RD_LABELS = ['S','R₁','R₂','G₂','G₃','M₁','M₂','P','D₁','D₂','N₂','N₃'];   // the commoner name at each shared position
   const rdBars = RD_LABELS.map(l => { const d = document.createElement('div'); $('rdHist').appendChild(d);
     const s2 = document.createElement('span'); s2.textContent = l; $('rdLab').appendChild(s2); return d; });
@@ -1484,10 +1517,11 @@ footer .fine{font-size:12px;opacity:.75}
         if (key !== rd.key){ rd.key = key; rd.since = now; }
         else if (key !== rd.emitted && now - rd.since >= DWELL){
           if (rd.emittedC != null){ if (c > rd.emittedC) rd.up[idx]++; else rd.down[idx]++; }
-          rd.emitted = key; rd.emittedC = c;
+          if (rd.emittedIdx != null && rd.emittedIdx !== idx) rd.trans[rd.emittedIdx * 12 + idx]++;   // which swara led to which
+          rd.emitted = key; rd.emittedC = c; rd.emittedIdx = idx;
         }
       } else rd.key = null;
-    } else if (now - rd.lastVoiced > 0.15){ rd.key = null; rd.emitted = null; }
+    } else if (now - rd.lastVoiced > 0.15){ rd.key = null; rd.emitted = null; if (now - rd.lastVoiced > 1.2) rd.emittedIdx = null; }
     if (now - rd.drawT > 0.5){ rd.drawT = now; showRagaGuess(); }
   }
   const setOf = str => new Set(str.split(' ').map(c => CODE_IDX[c] % 12));
@@ -1495,6 +1529,7 @@ footer .fine{font-size:12px;opacity:.75}
   function scoreRagas(){
     const T = rd.total, used = rd.hist.map(h => h >= Math.max(0.35, 0.025 * T));
     const moves = rd.up.reduce((a, b) => a + b, 0) + rd.down.reduce((a, b) => a + b, 0);
+    const fp = takeFingerprint();
     const res = RAGAS.map(r => {
       let inside = 0; rd.hist.forEach((h, i) => { if (r.all.has(i)) inside += h; });
       const coverage = T ? inside / T : 0;
@@ -1509,12 +1544,14 @@ footer .fine{font-size:12px;opacity:.75}
         if (!r.avaSet.has(i) && d === 0 && u >= 2) shape += 3;
         if (r.aroSet.has(i) && u === 0 && d >= 3) shape -= 2;
         if (r.avaSet.has(i) && d === 0 && u >= 3) shape -= 2; });
-      const score = 100 * coverage - 9 * missing - 25 * dirPen + shape;
-      return {r, score, coverage, missing, dirPen, shape};
+      const lb = learnedBonus(r, coverage, fp);       // what Shruti has learned of your singing, capped at ±12
+      const score = 100 * coverage - 9 * missing - 25 * dirPen + shape + lb;
+      return {r, score, coverage, missing, dirPen, shape, lb};
     }).sort((a, b) => b.score - a.score);
     return {res, used};
   }
-  function showRagaGuess(){
+  let rdHold = false, rdMode = 'listen';
+  function showRagaGuess(force){
     const T = rd.total, mx = Math.max(0.001, ...rd.hist);
     const {res, used} = scoreRagas();
     rdBars.forEach((d, i) => { d.style.height = `${Math.max(3, rd.hist[i] / mx * 100)}%`; d.classList.toggle('used', used[i]); });
@@ -1522,6 +1559,7 @@ footer .fine{font-size:12px;opacity:.75}
     $('rdHeard').innerHTML = T < 3 ? `Listening… ${T.toFixed(0)} s of steady singing so far.` :
       `Swaras heard: <b>${heard.join(' ')}</b> · ${T.toFixed(0)} s of steady singing`;
     const box = $('rdCands');
+    if (rdHold && !force) return;          // don't redraw the cards under the singer's finger
     if (T < 8){ box.innerHTML = `<div class="rd-empty">Keep singing… guesses appear after about 8 seconds of steady notes (${T.toFixed(0)} s so far).</div>`; return; }
     // group rāgas that share exactly the same swaras
     const groups = [], seen = new Map();
@@ -1530,26 +1568,141 @@ footer .fine{font-size:12px;opacity:.75}
       const g = {best: x, others: []}; seen.set(x.r.sig, g); groups.push(g);
       if (groups.length >= 5) break;
     }
-    const top = groups[0].best.score;
+    lastShown = new Set(groups.flatMap(g => [g.best.r.name, ...g.others.map(o => o.r.name)]));
     box.innerHTML = groups.map((g, k) => {
       const x = g.best, fit = Math.max(0, Math.min(99, Math.round(x.score)));
       const why = [x.missing ? `${x.missing} of its swaras not yet heard` : 'all its swaras heard',
         x.coverage < 0.97 ? `${Math.round((1 - x.coverage) * 100)}% of your singing falls outside it` : '',
-        x.dirPen > 0.08 ? 'some swaras used in the wrong direction' : '', x.shape >= 3 ? 'its ārōhaṇam–avarōhaṇam shape matches' : ''].filter(Boolean).join(' · ');
-      const also = g.others.length ? `<span class="also">Same swaras: ${g.others.slice(0, 4).map(o => o.r.name).join(', ')}</span>` : '';
-      return `<div class="cand${k === 0 ? ' first' : ''}"><span class="nm">${x.r.name}</span><button class="ghost use" data-n="${x.r.name}">Use</button>
+        x.dirPen > 0.08 ? 'some swaras used in the wrong direction' : '', x.shape >= 3 ? 'its ārōhaṇam–avarōhaṇam shape matches' : '',
+        x.lb > 3 ? 'close to how you have sung it before' : x.lb < -3 ? 'unlike how you have sung it before' : ''].filter(Boolean).join(' · ');
+      const also = g.others.length ? `<span class="also">Same swaras: ${g.others.slice(0, 4).map(o => `<button class="linkbtn alsoBtn" data-n="${o.r.name}" title="${rdMode === 'learn' ? 'Keep ' + o.r.name : 'Notate in ' + o.r.name}">${o.r.name}</button>`).join(', ')}${rdMode === 'learn' ? ' <span class="muted">(tap a name to keep it)</span>' : ''}</span>` : '';
+      const L = learned[x.r.name];
+      const tag = L ? `<span class="ltag">learned · ${L.n}</span>` : '';
+      return `<div class="cand${k === 0 ? ' first' : ''}"><span class="nm">${x.r.name}${tag}</span><span class="acts"><button class="ghost primary learn" data-n="${x.r.name}">Keep</button><button class="ghost use" data-n="${x.r.name}">Notate</button></span>
         <span class="sc">${x.r.note} · ${fmtScale(x.r.aro, true)} · ${fmtScale(x.r.ava, false)}</span>
         <span class="sc">Match ${fit} · ${why}</span>${also}</div>`;
     }).join('');
-    box.querySelectorAll('.use').forEach(b => b.addEventListener('click', () => {
-      const r = RAGAS.find(z => z.name === b.dataset.n); if (r){ setRaga(r); document.querySelector('[aria-labelledby=singLabel]').scrollIntoView({behavior:'smooth', block:'start'}); }
-    }));
   }
+  // one listener for all cards, so a redraw can never lose a tap
+  $('rdCands').addEventListener('click', e => {
+    const b = e.target.closest('button[data-n]'); if (!b) return;
+    if (b.classList.contains('learn') || (b.classList.contains('alsoBtn') && rdMode === 'learn')){ learnTake(b.dataset.n); return; }
+    const r = RAGAS.find(z => z.name === b.dataset.n);
+    if (r){ setRaga(r); const t = $('swaraTool'); t.open = true; t.scrollIntoView({behavior:'smooth', block:'start'});
+      $('rdLearnMsg').textContent = `${r.name} is set in the Swara detector.`; }
+  });
+  ['pointerenter', 'pointerdown', 'focusin'].forEach(ev => $('rdCands').addEventListener(ev, () => { rdHold = true; }));
+  ['pointerleave', 'focusout'].forEach(ev => $('rdCands').addEventListener(ev, () => { rdHold = false; }));
+  $('rdCands').addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') setTimeout(() => { rdHold = false; }, 1500); });
   $('rdReset').addEventListener('click', () => {
-    rd.hist.fill(0); rd.up.fill(0); rd.down.fill(0); rd.total = 0; rd.key = rd.emitted = rd.emittedC = null;
+    rd.hist.fill(0); rd.up.fill(0); rd.down.fill(0); rd.trans.fill(0); rd.total = 0; rd.key = rd.emitted = rd.emittedC = rd.emittedIdx = null;
+    rd.learnedThisTake = null; $('rdLearnMsg').textContent = '';
     showRagaGuess(); $('rdHeard').textContent = 'Set your kaṭṭai, start the tambura, then sing a tune for 20 seconds or more.';
     $('rdCands').innerHTML = '<div class="rd-empty">Possible rāgas will appear here as Shruti hears more of your tune.</div>';
   });
+  // ---- Learning from confirmed takes ----
+  // When one of Shruti's own suggestions is right, the singer can confirm it. Shruti then keeps a
+  // small fingerprint of that take: how long each swarasthāna was dwelt on, and which swara led to
+  // which (the shape of the phrases). Later takes are compared with those fingerprints.
+  // Safeguards: only a rāga Shruti itself suggested can be confirmed; a take must have 15 s of
+  // steady singing with at least 85% of it inside the rāga's swaras; one confirmation per take;
+  // the influence of what is learned is capped, so the scale still decides; and every take can be undone.
+  const LEARN_KEY = 'shruti-raga-learning-v1';
+  let learned = {};
+  try { learned = JSON.parse(localStorage.getItem(LEARN_KEY) || '{}') || {}; } catch (e) { learned = {}; }
+  const saveLearned = () => { try { localStorage.setItem(LEARN_KEY, JSON.stringify(learned)); } catch (e) {} };
+  const norm1 = a => { const s = a.reduce((x, y) => x + y, 0); return s ? a.map(v => v / s) : null; };
+  const cosine = (a, b) => { let d = 0, na = 0, nb = 0; for (let i = 0; i < a.length; i++){ d += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; } return na && nb ? d / Math.sqrt(na * nb) : 0; };
+  function takeFingerprint(){
+    const h = norm1(rd.hist), moves = rd.trans.reduce((x, y) => x + y, 0);
+    return {h, t: moves >= 6 ? norm1(rd.trans) : null};
+  }
+  function learnedBonus(r, coverage, fp){
+    const L = learned[r.name];
+    if (!L || !L.n || !fp.h || coverage < 0.8) return 0;
+    const simH = cosine(fp.h, L.h.map(v => v / L.n));
+    const simT = fp.t && L.tn ? cosine(fp.t, L.t.map(v => v / L.tn)) : null;
+    const sim = simT == null ? simH : 0.5 * simH + 0.5 * simT;
+    const trust = Math.min(1, L.n / 3);
+    return trust * Math.max(-1, Math.min(1, (sim - 0.8) / 0.15)) * 12;
+  }
+  let lastShown = new Set();
+  function learnTake(name){
+    const msg = $('rdLearnMsg');
+    if (rdMode !== 'learn') return;
+    if (rd.learnedThisTake){ msg.innerHTML = `This take has already taught Shruti ${rd.learnedThisTake.name}. <button class="linkbtn" id="rdUndo">Undo</button> Tap Start again for the next take.`;
+      $('rdUndo').addEventListener('click', undoLearn); return; }
+    if (!lastShown.has(name)){ msg.textContent = 'Shruti only learns a rāga it suggested itself.'; return; }
+    const x = scoreRagas().res.find(z => z.r.name === name);
+    if (rd.total < 15){ msg.textContent = `Sing a little longer first: Shruti learns from takes of 15 seconds or more of steady singing (${rd.total.toFixed(0)} s so far).`; return; }
+    if (!x || x.coverage < 0.85){ msg.textContent = `Shruti won't learn from this take: ${x ? Math.round((1 - x.coverage) * 100) : 100}% of it falls outside ${name}'s swaras. Tap Start again and try once more.`; return; }
+    const fp = takeFingerprint();
+    const L = learned[name] || (learned[name] = {n: 0, h: new Array(12).fill(0), tn: 0, t: new Array(144).fill(0), last: ''});
+    L.n++; fp.h.forEach((v, i) => L.h[i] += v);
+    if (fp.t){ L.tn++; fp.t.forEach((v, i) => L.t[i] += v); }
+    L.last = new Date().toISOString().slice(0, 10);
+    saveLearned();
+    rd.learnedThisTake = {name, fp};
+    msg.innerHTML = `Learned. Shruti now knows ${L.n} take${L.n > 1 ? 's' : ''} of your ${name}. <button class="linkbtn" id="rdUndo">Undo</button> Tap Start again to sing the next take.`;
+    $('rdUndo').addEventListener('click', undoLearn);
+    showLearned(); showRagaGuess(true);
+  }
+  function undoLearn(){
+    const t = rd.learnedThisTake; if (!t) return;
+    const L = learned[t.name];
+    if (L){ L.n--; t.fp.h.forEach((v, i) => L.h[i] -= v); if (t.fp.t){ L.tn--; t.fp.t.forEach((v, i) => L.t[i] -= v); }
+      if (L.n <= 0) delete learned[t.name]; }
+    saveLearned(); rd.learnedThisTake = null;
+    $('rdLearnMsg').textContent = `Undone. Shruti has forgotten that take of ${t.name}.`;
+    showLearned(); showRagaGuess(true);
+  }
+  let forgetArmed = false;
+  function showLearned(){
+    const names = Object.keys(learned).sort();
+    const box = $('rdLearned');
+    if (!names.length){ box.innerHTML = '<span class="muted">Shruti has not learned any of your rāgas yet. To teach it, switch to Learning, sing a rāga you know, and tap <b>Keep</b> when Shruti suggests it.</span>'; return; }
+    box.innerHTML = `<span class="muted">Learned from your singing:</span> ` +
+      names.map(n => `<span class="lchip">${n} · ${learned[n].n}<button class="x" data-n="${n}" aria-label="Forget ${n}">×</button></span>`).join(' ') +
+      ` <button class="linkbtn" id="rdExport">Copy learning</button> <button class="linkbtn" id="rdImport">Paste learning</button> <button class="linkbtn" id="rdForget">${forgetArmed ? 'Tap again to forget everything' : 'Forget all'}</button>`;
+    box.querySelectorAll('.x').forEach(b => b.addEventListener('click', () => { delete learned[b.dataset.n]; saveLearned(); $('rdLearnMsg').textContent = `Forgot what Shruti learned of ${b.dataset.n}.`; showLearned(); showRagaGuess(true); }));
+    $('rdForget').addEventListener('click', () => {
+      if (!forgetArmed){ forgetArmed = true; showLearned(); setTimeout(() => { forgetArmed = false; showLearned(); }, 4000); return; }
+      learned = {}; forgetArmed = false; saveLearned(); $('rdLearnMsg').textContent = 'Shruti has forgotten everything it learned from your singing.'; showLearned(); showRagaGuess(true);
+    });
+    $('rdExport').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(JSON.stringify({shrutiLearning: 1, ragas: learned})); $('rdLearnMsg').textContent = 'Copied. Paste it into Shruti on another device with Paste learning.'; }
+      catch (e) { $('rdLearnMsg').textContent = 'Copying is blocked here.'; }
+    });
+    $('rdImport').addEventListener('click', () => { const w = $('rdImportBox'); w.hidden = !w.hidden; if (!w.hidden) $('rdImportText').focus(); });
+  }
+  $('rdImportApply').addEventListener('click', () => {
+    try {
+      const d = JSON.parse($('rdImportText').value);
+      if (!d || d.shrutiLearning !== 1 || typeof d.ragas !== 'object') throw 0;
+      let added = 0;
+      Object.entries(d.ragas).forEach(([n, L]) => {
+        if (!RAGAS.some(r => r.name === n) || !L || !(L.n > 0) || !Array.isArray(L.h) || L.h.length !== 12) return;
+        const M = learned[n] || (learned[n] = {n: 0, h: new Array(12).fill(0), tn: 0, t: new Array(144).fill(0), last: ''});
+        M.n += L.n; L.h.forEach((v, i) => M.h[i] += +v || 0);
+        if (L.tn > 0 && Array.isArray(L.t) && L.t.length === 144){ M.tn += L.tn; L.t.forEach((v, i) => M.t[i] += +v || 0); }
+        M.last = L.last || M.last; added += L.n;
+      });
+      saveLearned(); $('rdImportBox').hidden = true; $('rdImportText').value = '';
+      $('rdLearnMsg').textContent = added ? `Added ${added} learned take${added > 1 ? 's' : ''}.` : 'Nothing in that text could be used.';
+      showLearned(); showRagaGuess(true);
+    } catch (e) { $('rdLearnMsg').textContent = 'That text is not Shruti learning. Copy it again with Copy learning.'; }
+  });
+  showLearned();
+  function setRdMode(m){
+    rdMode = m; $('ragaTool').classList.toggle('learning', m === 'learn');
+    document.querySelectorAll('.rd-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+    $('rdModeHint').innerHTML = m === 'learn'
+      ? 'Sing phrases or a song in a rāga you know well, for 15 seconds or more. If Shruti suggests that rāga, tap <b>Keep</b>. If it doesn’t, tap Start again and sing another take: Shruti never learns a rāga it did not suggest.'
+      : 'Sing any tune. Shruti suggests rāgas using their scales and what it has learned from you.';
+    $('rdLearnMsg').textContent = '';
+    showRagaGuess(true);
+  }
+  document.querySelectorAll('.rd-seg button').forEach(b => b.addEventListener('click', () => setRdMode(b.dataset.m)));
   showRagaGuess();
   $('rdHeard').textContent = 'Set your kaṭṭai, start the tambura, then sing a tune for 20 seconds or more.';
   $('rdCands').innerHTML = '<div class="rd-empty">Possible rāgas will appear here as Shruti hears more of your tune.</div>';
