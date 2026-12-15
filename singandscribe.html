@@ -21,7 +21,7 @@
 :root{
   --night:#12141f; --panel:#1a1d2b; --raise:#202436; --line:#2b2f42;
   --ivory:#efe6d2; --text:#d9d3c4; --muted:#9d97a8; --brass:#d9a441; --brass-dim:rgba(217,164,65,.18);
-  --laghu:#86c18e; --drutam:#e6a85f; --samam:#ec6670;
+  --laghu:#86c18e; --drutam:#e6a85f; --anu:#bb92da; --samam:#ec6670;
   --display:"Gentium Plus",Georgia,serif;
   --cap:"Cinzel","Gentium Plus",serif;
   --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
@@ -64,6 +64,8 @@ input[type=range]:disabled{opacity:.45}
 .recdot{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
 .btn.sing[aria-pressed="true"] .recdot{background:var(--samam);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.35}}
+#tala{font-family:var(--display);font-size:1.05rem;width:100%}
+.talasub{font-size:.82rem;color:var(--muted);margin-top:-4px}
 .talaname{font-family:var(--display);font-size:1.25rem;color:var(--ivory);line-height:1.1}
 .talaname small{display:block;font-family:var(--body);font-size:.82rem;color:var(--muted);margin-top:3px}
 .chk{display:inline-flex;gap:7px;align-items:center;font-size:.9rem;color:var(--text);cursor:pointer}
@@ -112,7 +114,7 @@ footer em{font-family:var(--display);font-style:normal;color:var(--text);font-si
 /* ── LIGHT THEME (toner-friendly; also used for printing) ── */
 html.light{--night:#f6f1e5; --panel:#fffcf5; --raise:#f3ecdd; --line:#e2dac8;
   --ivory:#2b2418; --text:#3d3628; --muted:#6e6656; --brass:#9a6812; --brass-dim:rgba(154,104,18,.15);
-  --laghu:#4f8657; --drutam:#b0701f; --samam:#b3303a; color-scheme:light}
+  --laghu:#4f8657; --drutam:#b0701f; --anu:#83539d; --samam:#b3303a; color-scheme:light}
 html.light body{background:radial-gradient(1200px 600px at 50% -200px,#fffaf0,var(--night))}
 html.light .seg button[aria-pressed="true"], html.light .btn.sing{color:#fffaf0}
 html.light .btn.sing[aria-pressed="true"]{color:var(--brass)}
@@ -196,12 +198,13 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
 
     <div class="panel group" aria-labelledby="lT">
       <p class="label" id="lT">Tāḷam</p>
-      <div class="talaname">Ādi tāḷam<small>Chaturaśra jāti Triputa · 4 + 2 + 2 = 8 counts</small></div>
+      <select id="tala" aria-label="Tāḷam"></select>
+      <div class="talasub" id="talaSub"></div>
       <div class="slider"><label for="bpm">BPM</label><input id="bpm" type="range" min="40" max="120" step="1"><output id="bpmOut"></output></div>
       <div class="row2" style="justify-content:space-between">
         <span style="font-size:.92rem">Swaras per count</span>
         <div class="seg" id="speed" role="group" aria-label="Swaras per count">
-          <button data-s="1" title="First speed">1</button><button data-s="2" title="Second speed">2</button><button data-s="4" title="Third speed">4</button>
+          <button data-s="1" title="First speed">1</button><button data-s="2" title="Second speed">2</button><button data-s="3" title="Three to a count (tisra)">3</button><button data-s="4" title="Third speed">4</button>
         </div>
       </div>
       <div class="slider"><label for="lVol">Volume</label><input id="lVol" type="range" min="0" max="1" step="0.01"><output id="lVolOut"></output></div>
@@ -230,8 +233,8 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
   <section class="panel" aria-labelledby="lW">
     <div class="stagehead">
       <div>
-        <p class="label" id="lW" style="margin-bottom:4px">Your singing, in Ādi tāḷam</p>
-        <div class="legend">
+        <p class="label" id="lW" style="margin-bottom:4px">Your singing, in Ādi Tāḷam</p>
+        <div class="legend" id="legend">
           <span><i class="dot" style="background:var(--laghu)"></i>Laghu · 4 counts</span>
           <span><i class="dot" style="background:var(--drutam)"></i>Drutam · 2 + 2</span>
           <span><i class="dot" style="background:var(--samam)"></i>Samam</span>
@@ -263,8 +266,8 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
 <script>
 /* colours for the live drawings, in dark and light */
 (() => {
-  const D = {ivory:'239,230,210', muted:'157,151,168', brass:'217,164,65', samam:'236,102,112', laghu:'134,193,142', drutam:'230,168,95', bg:'20,22,35'};
-  const L = {ivory:'43,36,24', muted:'110,102,86', brass:'154,104,18', samam:'179,48,58', laghu:'79,134,87', drutam:'176,112,31', bg:'246,241,229'};
+  const D = {ivory:'239,230,210', muted:'157,151,168', brass:'217,164,65', samam:'236,102,112', laghu:'134,193,142', drutam:'230,168,95', anu:'187,146,218', bg:'20,22,35'};
+  const L = {ivory:'43,36,24', muted:'110,102,86', brass:'154,104,18', samam:'179,48,58', laghu:'79,134,87', drutam:'176,112,31', anu:'131,83,157', bg:'246,241,229'};
   window.lgPal = () => document.documentElement.classList.contains('light') ? L : D;
   window.lgThemeChanged = () => window.dispatchEvent(new Event('lg-theme'));
 })();
@@ -287,17 +290,55 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
   ];
   const swCents = SWARAS.map(sw => 1200 * Math.log2(sw.v));
 
-  // Ādi tāḷam: laghu of 4 (clap + three fingers), two drutams (clap, wave)
-  const TALA = {
-    name:'Ādi', counts:8,
-    kinds:['clap','finger','finger','finger','clap','wave','clap','wave'],
-    kriya:['clap','2','3','4','clap','wave','clap','wave'],
-    anga:['L','L','L','L','D','D','D','D'],
-    bars:[4, 6],            // a single bar after these counts; a double bar at the end
-  };
+  // Tāḷams: the common ones, as defined in Lakshmi's Notation app; more can be added to TALAS one at a time.
+  //   angas + jati: laghu (clap, then finger counts), drutam (clap, wave), anudrutam (clap); a bar after each aṅga.
+  //   beats + phrases (the Chāpus): kept by beats, as in Samam; written with a bar between the phrases.
+  const TALAS = [
+    {id:'adi',            name:'Ādi Tāḷam',      sub:'Chaturaśra jāti Triputa · 4 + 2 + 2 = 8',              angas:'LDD', jati:4},
+    {id:'rupaka',         name:'Rūpaka Tāḷam',   sub:'Chaturaśra jāti Rūpaka · 2 + 4 = 6',                   angas:'DL',  jati:4},
+    {id:'misra-chapu',    name:'Miśra Chāpu',    sub:'3 + 4 (ta-ki-ta · ta-ka-di-mi) = 7',                   beats:[3,2,2],   phrases:[3,4]},
+    {id:'khanda-chapu',   name:'Khaṇḍa Chāpu',   sub:'2 + 3 (ta-ka · ta-ki-ta) = 5',                         beats:[2,3],     phrases:[2,3]},
+    {id:'viloma-chapu',   name:'Viloma Chāpu',   sub:'4 + 3 (ta-ka-di-mi · ta-ki-ta) = 7',                   beats:[2,2,3],   phrases:[4,3]},
+    {id:'sankirna-chapu', name:'Saṅkīrṇa Chāpu', sub:'2 + 2 + 2 + 3 (ta-ka · di-mi · ta-ka · ta-ki-ta) = 9', beats:[2,2,2,3], phrases:[2,2,2,3]},
+    {id:'tisra-triputa',  name:'Tisra Triputa',  sub:'Tisra jāti Triputa · 3 + 2 + 2 = 7',                   angas:'LDD', jati:3},
+    {id:'khanda-triputa', name:'Khaṇḍa Triputa', sub:'Khaṇḍa jāti Triputa · 5 + 2 + 2 = 9',                  angas:'LDD', jati:5},
+    {id:'misra-jhampa',   name:'Miśra Jhampa',   sub:'Miśra jāti Jhampa · 7 + 1 + 2 = 10',                   angas:'LUD', jati:7},
+  ];
+  function makeTala(d){
+    const kinds = [], kriya = [], anga = [], groups = [];
+    if (d.beats){
+      d.beats.forEach(len => { for (let i = 0; i < len; i++){ kinds.push(i ? 'hold' : 'beat'); kriya.push(i ? '' : 'beat'); } });
+      let s = 0; d.phrases.forEach((len, i) => { groups.push([s, len]); for (let j = 0; j < len; j++) anga.push(i % 2 ? 'D' : 'L'); s += len; });
+    } else {
+      let s = 0;
+      [...d.angas].forEach(a => {
+        const len = a === 'L' ? d.jati : a === 'D' ? 2 : 1;
+        for (let i = 0; i < len; i++){
+          if (a === 'L'){ kinds.push(i ? 'finger' : 'clap'); kriya.push(i ? String(i + 1) : 'clap'); }
+          else if (a === 'D'){ kinds.push(i ? 'wave' : 'clap'); kriya.push(i ? 'wave' : 'clap'); }
+          else { kinds.push('clap'); kriya.push('clap'); }
+          anga.push(a);
+        }
+        groups.push([s, len]); s += len;
+      });
+    }
+    return {...d, counts: kinds.length, kinds, kriya, anga, groups, bars: groups.slice(1).map(g => g[0])};
+  }
+  function legendHTML(T){
+    const dot = c => `<i class="dot" style="background:var(--${c})"></i>`;
+    let h = '';
+    if (T.beats) h += `<span>${dot('laghu')}${dot('drutam')}Phrases · ${T.phrases.join(' + ')}</span><span>Kept by beats · ${T.beats.join(' + ')}</span>`;
+    else {
+      if (T.angas.includes('L')) h += `<span>${dot('laghu')}Laghu · ${T.jati} counts</span>`;
+      if (T.angas.includes('U')) h += `<span>${dot('anu')}Anudrutam · 1</span>`;
+      if (T.angas.includes('D')) h += `<span>${dot('drutam')}Drutam · ${T.angas.split('').filter(a => a === 'D').map(() => 2).join(' + ')}</span>`;
+    }
+    return h + `<span>${dot('samam')}Samam</span><span>, held · – silent</span>`;
+  }
+  let TALA = makeTala(TALAS[0]);
 
   // ---------- settings ----------
-  const state = {kattai:'4', tuning:'pa', tVol:0.5, lVol:0.6, bpm:60, speed:1, offset:0, variants:false, raga:''};
+  const state = {kattai:'4', tuning:'pa', tVol:0.5, lVol:0.6, bpm:60, speed:1, offset:0, variants:false, raga:'', tala:'adi'};
   try {
     const sh = JSON.parse(localStorage.getItem('shruti-settings-v2') || 'null');   // your Sa from Shruti, if set on this site
     if (sh && KATTAI.some(x => x.id === sh.kattai)) state.kattai = sh.kattai;
@@ -306,6 +347,7 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
     if (!KATTAI.some(x => x.id === state.kattai)) state.kattai = '4';
     state.tuning = 'pa';    // as in Shruti: always open on Pañcama
   } catch (e) {}
+  TALA = makeTala(TALAS.find(x => x.id === state.tala) || TALAS[0]);
   const save = () => { try { localStorage.setItem('singandscribe-settings-v1', JSON.stringify(state)); } catch (e) {} };
   const cur = () => KATTAI.find(x => x.id === state.kattai);
   const saHz = () => 440 * Math.pow(2, (cur().midi - 69) / 12);
@@ -533,6 +575,8 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
     clap: t => { noise(t, 1300, 1.2, .09, .9); noise(t + .008, 900, 1.5, .07, .5); },
     finger: t => tone(t, 1150, .05, .33, 'triangle'),
     wave: t => noise(t, 520, .8, .16, .35),
+    beat: t => noise(t, 1300, 1.2, .09, .9),
+    hold: t => tone(t, 1150, .04, .16, 'triangle'),
     samam: t => mridangam(t),
   };
 
@@ -558,6 +602,9 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
   }
   function lStop(){
     if (micStream) stopMic();
+    // an āvartanam where nothing was sung (only a breath's tail) does not stay on the sheet
+    rows.filter(r => !r.slots.some(x => x && x.kind === 'sw')).forEach(r => { r.els.forEach(e => e.remove()); rowByKey.delete(r.key); rows.splice(rows.indexOf(r), 1); if (curRow === r) curRow = null; });
+    relabel(); writeNotation();
     lPlaying = false; clearInterval(lTimer); lTimer = null; cancelAnimationFrame(raf);
     lUI(); if (curRow) drawRow(curRow);
   }
@@ -565,6 +612,7 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
     $('lPlay').setAttribute('aria-pressed', lPlaying); $('lPlay').textContent = lPlaying ? '■ Stop tāḷam' : '▶ Play tāḷam';
     $('bpm').disabled = lPlaying;   // the grid is built on a steady count
     document.querySelectorAll('#speed button').forEach(b => b.disabled = lPlaying);
+    $('tala').disabled = lPlaying;   // a take keeps one tāḷam
   }
 
   // ---------- microphone + pitch (Shruti's swara detector) ----------
@@ -858,7 +906,7 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
     const k = take + ':' + idx;
     let row = rowByKey.get(k);
     if (!row && create){
-      row = {key:k, take, idx, start: T0 + idx * cycleDur(), cd: countDur(), speed: state.speed, frames: [], slots: new Array(slotsPerCycle()).fill(undefined), els: []};
+      row = {key:k, take, idx, tala: TALA, start: T0 + idx * cycleDur(), cd: countDur(), speed: state.speed, frames: [], slots: new Array(slotsPerCycle()).fill(undefined), els: []};
       for (let s = 0; s < Math.min(row.slots.length, nextSlot - idx * slotsPerCycle()); s++) row.slots[s] = {kind:'rest'};   // already passed in silence
       rowByKey.set(k, row); rows.push(row); mountRow(row);
     }
@@ -982,19 +1030,32 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
   }
   function mountRow(row){
     const box = document.createElement('div'); box.className = 'avt';
-    box.innerHTML = `<div class="take">Take ${row.take}</div><div class="rl">Āvartanam <b class="n"></b> · ${row.speed} swara${row.speed > 1 ? 's' : ''} per count · ${Math.round(60 / row.cd)} BPM</div>`;
+    box.innerHTML = `<div class="take">Take ${row.take}</div><div class="rl">Āvartanam <b class="n"></b> · ${row.tala.name} · ${row.speed} swara${row.speed > 1 ? 's' : ''} per count · ${Math.round(60 / row.cd)} BPM</div>`;
     sheet.appendChild(box); row.els = [box]; row.canvases = [];
     layoutRow(row); relabel();
     sheet.scrollTop = sheet.scrollHeight;
   }
-  // a narrow screen splits the āvartanam into two lines: the laghu, then the two drutams
-  function splitFor(row){ const w = sheet.clientWidth - 40; return w / (TALA.counts * row.speed) < 24; }
+  // an āvartanam too wide for one line breaks at its aṅgas (or, in a Chāpu, its phrases), as it would be written by hand;
+  // every line keeps the same width per count, so the counts line up from row to row
+  function linesFor(row){
+    const T = row.tala, per = row.speed, maxSlots = Math.max(per, Math.floor((sheet.clientWidth - 40) / 24));
+    if (T.counts * per <= maxSlots) return [[0, T.counts]];
+    const lines = []; let cur = null;
+    T.groups.forEach(([gs, gl]) => {
+      const n = Math.max(1, Math.floor(maxSlots / per));
+      while (gl > n){ if (cur){ lines.push(cur); cur = null; } lines.push([gs, gs + n]); gs += n; gl -= n; }
+      if (cur && (gs + gl - cur[0]) * per <= maxSlots) cur[1] = gs + gl;
+      else { if (cur) lines.push(cur); cur = [gs, gs + gl]; }
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
   function layoutRow(row){
     const box = row.els[0];
     row.canvases.forEach(c => c.remove());
-    const parts = splitFor(row) ? [[0, 4], [4, 8]] : [[0, 8]];
+    const parts = linesFor(row), span = Math.max(...parts.map(([a, b]) => b - a));
     row.canvases = parts.map(([c0, c1]) => {
-      const cv = document.createElement('canvas'); cv.dataset.c0 = c0; cv.dataset.c1 = c1;
+      const cv = document.createElement('canvas'); cv.dataset.c0 = c0; cv.dataset.c1 = c1; cv.dataset.span = span;
       cv.setAttribute('aria-label', `Pitch and swaras, counts ${c0 + 1} to ${c1}`);
       box.appendChild(cv); return cv;
     });
@@ -1004,27 +1065,28 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
   window.addEventListener('lg-theme', () => rows.forEach(r => drawRow(r)));
 
   const BAND = 26, LET = 34, L = 36, R = 10;
-  function drawRow(row, tNow){ row.canvases.forEach(cv => drawSeg(cv, row, +cv.dataset.c0, +cv.dataset.c1, tNow)); }
-  function drawSeg(cv, row, c0, c1, tNow){
+  function drawRow(row, tNow){ row.canvases.forEach(cv => drawSeg(cv, row, +cv.dataset.c0, +cv.dataset.c1, tNow, +cv.dataset.span)); }
+  function drawSeg(cv, row, c0, c1, tNow, span){
+    const T = row.tala; span = span || (c1 - c0);
     const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
     if (!W) return;
     if (cv.width !== Math.round(W * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const gTop = BAND + 6, gBot = H - LET - 4;
-    const xc = k => L + (W - L - R) * (k - c0) / (c1 - c0);                 // k in counts
+    const xc = k => L + (W - L - R) * (k - c0) / span;                       // k in counts
     const y = c => gBot - (c - lo) / (hi - lo) * (gBot - gTop);
-    const nowCount = tNow != null && tNow >= row.start && tNow < row.start + row.cd * TALA.counts ? (tNow - row.start) / row.cd : null;
+    const nowCount = tNow != null && tNow >= row.start && tNow < row.start + row.cd * T.counts ? (tNow - row.start) / row.cd : null;
 
     // tāḷam band
     for (let k = c0; k < c1; k++){
-      const isL = TALA.anga[k] === 'L', col = isL ? lgPal().laghu : lgPal().drutam;
+      const a = T.anga[k], col = a === 'L' ? lgPal().laghu : a === 'U' ? lgPal().anu : lgPal().drutam;
       const on = nowCount != null && Math.floor(nowCount) === k;
       g.fillStyle = `rgba(${col},${on ? .42 : .13})`;
       g.fillRect(xc(k) + 1, 2, xc(k + 1) - xc(k) - 2, BAND - 4);
       g.fillStyle = on ? `rgb(${lgPal().ivory})` : `rgb(${col})`; g.font = '600 12px "Source Sans 3", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
       g.fillText(String(k + 1), xc(k) + 6, BAND / 2);
       g.fillStyle = on ? `rgb(${lgPal().ivory})` : `rgb(${lgPal().muted})`; g.font = '11px "Source Sans 3", sans-serif'; g.textAlign = 'right';
-      if (xc(k + 1) - xc(k) > 46) g.fillText(TALA.kriya[k], xc(k + 1) - 6, BAND / 2);
+      if (xc(k + 1) - xc(k) > 46) g.fillText(T.kriya[k], xc(k + 1) - 6, BAND / 2);
     }
     if (c0 === 0){ g.fillStyle = `rgb(${lgPal().samam})`; g.beginPath(); g.arc(xc(0) + 1, BAND / 2, 4, 0, 7); g.fill(); }
 
@@ -1042,7 +1104,7 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
     // slot, count and aṅga lines
     for (let k = c0; k <= c1; k++){
       for (let s = 1; s < row.speed && k < c1; s++){ g.strokeStyle = `rgba(${lgPal().muted},.10)`; g.beginPath(); g.moveTo(xc(k + s / row.speed), gTop); g.lineTo(xc(k + s / row.speed), H - 4); g.stroke(); }
-      const bar = TALA.bars.includes(k), end = k === TALA.counts, sam = k === 0;
+      const bar = T.bars.includes(k), end = k === T.counts, sam = k === 0;
       g.strokeStyle = sam ? `rgba(${lgPal().samam},.75)` : bar || end ? `rgba(${lgPal().ivory},.55)` : `rgba(${lgPal().muted},.22)`;
       g.lineWidth = bar || end || sam ? 1.6 : 1;
       const x = Math.min(xc(k), W - R - (end ? 4 : 0));
@@ -1062,7 +1124,7 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
     g.stroke();
     // the swaras decided for each slot
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    const sw = (W - L - R) / ((c1 - c0) * row.speed);
+    const sw = (W - L - R) / (span * row.speed);
     const fs = Math.max(12, Math.min(19, sw * 0.62));
     for (let s = c0 * row.speed; s < c1 * row.speed; s++){
       const r = row.slots[s]; if (!r) continue;
@@ -1101,7 +1163,8 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
       if (lastTake !== null && r.take !== lastTake) out.push('');
       lastTake = r.take;
       let line = '';
-      for (let k = 0; k < TALA.counts; k++){
+      const T = r.tala;
+      for (let k = 0; k < T.counts; k++){
         let cnt = '';
         for (let s = 0; s < r.speed; s++){
           const x = r.slots[k * r.speed + s];
@@ -1110,8 +1173,8 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
         }
         if (!cnt) break;
         line += cnt;
-        if (k === TALA.counts - 1) line += ' ||';
-        else if (TALA.bars.includes(k + 1)) line += ' | ';
+        if (k === T.counts - 1) line += ' ||';
+        else if (T.bars.includes(k + 1)) line += ' | ';
         else line += ' ';
       }
       out.push(line.trimEnd());
@@ -1348,7 +1411,12 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
   // ---------- controls ----------
   const ks = $('kattai');
   KATTAI.forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = `${x.low ? 'Low ' : ''}${x.k} kaṭṭai · ${x.note}`; ks.appendChild(o); });
+  const ts = $('tala');
+  TALAS.forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; ts.appendChild(o); });
+  ts.addEventListener('change', () => { if (lPlaying) return; state.tala = ts.value; TALA = makeTala(TALAS.find(x => x.id === state.tala)); render(); save(); });
   function render(){
+    ts.value = TALA.id; $('talaSub').textContent = TALA.sub;
+    $('lW').textContent = `Your singing, in ${TALA.name}`; $('legend').innerHTML = legendHTML(TALA);
     ks.value = state.kattai;
     document.querySelectorAll('#tuning button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === state.tuning));
     document.querySelectorAll('#speed button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === state.speed));
@@ -1404,7 +1472,7 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
     <h3 id="lgAboutTitle">Sing &amp; Scribe</h3>
     <p class="lg-lead">Choose your rāga, sing to the śruti and the tāḷam, and watch your notation scribed live: each swara you sing, in its place in the count. For students, singers and anyone curious.</p>
     <ol>
-      <li><b>Śruti and tāḷam.</b> A tambura holds your Sa while Ādi tāḷam keeps time, at the BPM and the number of swaras per count you choose.</li>
+      <li><b>Śruti and tāḷam.</b> A tambura holds your Sa while the tāḷam you choose keeps time: Ādi, Rūpaka, the four Chāpus, Tisra or Khaṇḍa Triputa, or Miśra Jhampa, at the BPM and the number of swaras per count you like.</li>
       <li><b>Your voice, as notation.</b> Each swara you sing is heard on this device and written into its count, with your voice traced against the swara lines of your śruti.</li>
       <li><b>Your rāga, your names.</b> Choose a rāga and only its swaras are listened for, under their own names. Copy the notation when you are done.</li>
     </ol>
@@ -1420,7 +1488,7 @@ html.light .lg-ov{background:rgba(40,30,10,.25)}
     <p class="lg-lead">Five steps from silence to a page of notation.</p>
     <ol>
       <li><b>Choose your Sa and rāga.</b> Set your kaṭṭai, then type the rāga’s name, or its scale, such as S R2 G3 P D2.</li>
-      <li><b>Set the time.</b> Choose the BPM, and how many swaras you sing in each count.</li>
+      <li><b>Set the time.</b> Choose the tāḷam, the BPM, and how many swaras you sing in each count.</li>
       <li><b>Set your timing once.</b> Press <i>Set timing by singing</i> and sing a short “sa” on each clap. Run it again whenever you change headphones.</li>
       <li><b>Sing.</b> Press <i>Sing</i>, listen to one āvartanam, then come in on samam. Headphones work best.</li>
       <li><b>Keep it.</b> Copy the notation from the box beneath the sheet and paste it wherever you like.</li>
