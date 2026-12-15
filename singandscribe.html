@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Sing &amp; Scribe: choose your rāga, sing to the śruti and the tāḷam, and watch your notation scribed live.">
+<meta name="author" content="Lakshmi Ganesan">
+<meta name="theme-color" content="#12141f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sing &amp; Scribe">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Sing &amp; Scribe · Carnatic notation, scribed live</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2312141f%22/%3E%3Cpath%20d%3D%22M8%2040%20C16%2040%2018%2026%2026%2026%20S34%2034%2040%2034%20S50%2020%2056%2020%22%20fill%3D%22none%22%20stroke%3D%22%23efe6d2%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3Cg%20stroke%3D%22%23d9a441%22%20stroke-width%3D%222.4%22%3E%3Cpath%20d%3D%22M8%2014v36M32%2014v36%22/%3E%3Cpath%20d%3D%22M53%2014v36M57%2014v36%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#12141f; --panel:#1a1d2b; --raise:#202436; --line:#2b2f42;
+  --ivory:#efe6d2; --text:#d9d3c4; --muted:#9d97a8; --brass:#d9a441; --brass-dim:rgba(217,164,65,.18);
+  --laghu:#86c18e; --drutam:#e6a85f; --samam:#ec6670;
+  --display:"Marcellus","Cormorant Garamond",Georgia,serif;
+  --body:"Mukta","Noto Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 50% -200px,#1f2236,var(--night));color:var(--text);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100vh}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 40px;display:grid;gap:18px}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,7vw,3.6rem);line-height:1;margin:0;color:var(--ivory);letter-spacing:.01em}
+h1 .beta{font-family:var(--body);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;vertical-align:super;margin-left:10px;padding:2px 8px;border:1px solid var(--brass);color:var(--brass);border-radius:999px}
+.sub{font-family:var(--display);font-size:1.15rem;color:var(--text);margin-top:6px}
+.sub i{color:var(--muted);font-style:normal}
+
+.label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){ .ctrls{grid-template-columns:1fr} }
+.group{display:grid;gap:10px;align-content:start}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0;flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:6px 13px;cursor:pointer;font-size:.92rem;color:var(--text)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--brass);color:#1a1508;font-weight:600}
+.seg button:disabled{opacity:.4;cursor:default}
+.slider{display:grid;grid-template-columns:92px 1fr 62px;align-items:center;gap:8px;font-size:.92rem}
+.slider output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--brass);width:100%}
+input[type=range]:disabled{opacity:.45}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--raise);border-radius:999px;padding:8px 15px;cursor:pointer;font-size:.95rem}
+.btn:hover{border-color:var(--brass)}
+.btn[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+.btn.sing{background:var(--brass);color:#1a1508;border-color:var(--brass);font-weight:600;font-size:1.02rem;padding:10px 20px}
+.btn.sing[aria-pressed="true"]{background:transparent;color:var(--brass)}
+.recdot{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+.btn.sing[aria-pressed="true"] .recdot{background:var(--samam);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.talaname{font-family:var(--display);font-size:1.25rem;color:var(--ivory);line-height:1.1}
+.talaname small{display:block;font-family:var(--body);font-size:.82rem;color:var(--muted);margin-top:3px}
+.chk{display:inline-flex;gap:7px;align-items:center;font-size:.9rem;color:var(--text);cursor:pointer}
+.chk input{accent-color:var(--brass)}
+.hint{font-size:.86rem;color:var(--muted);margin:0}
+
+/* stage */
+.stagehead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 18px;margin-bottom:10px}
+.live{display:flex;align-items:baseline;gap:14px;min-height:48px}
+.live-sw{font-family:var(--display);font-size:2.4rem;color:var(--ivory);min-width:2.2em;line-height:1}
+.live-meta{font-size:.9rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+.sheet{display:grid;gap:14px;max-height:72vh;overflow-y:auto;padding-right:2px;scroll-behavior:smooth}
+.avt{display:grid;gap:4px}
+.avt .rl{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.avt .rl b{color:var(--brass);font-weight:600}
+.avt canvas{width:100%;height:200px;display:block;background:rgba(10,12,20,.35);border:1px solid var(--line);border-radius:10px}
+.take{font-family:var(--display);color:var(--muted);font-size:1rem;border-top:1px dashed var(--line);padding-top:8px}
+.empty{color:var(--muted);font-size:.95rem;padding:26px 6px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+
+.notabox{display:grid;gap:8px}
+.notabox .row2{justify-content:space-between}
+textarea{width:100%;min-height:110px;background:rgba(10,12,20,.45);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--display);font-size:1.12rem;line-height:1.7;color:var(--ivory);resize:vertical;white-space:pre;overflow-x:auto}
+
+.raga-row{display:flex;gap:8px;align-items:center}
+.raga-box{position:relative;flex:1;min-width:0}
+#ragaIn{width:100%;background:var(--raise);border:1px solid var(--line);border-radius:10px;color:var(--ivory);font-size:15px;padding:7px 11px}
+#ragaIn::placeholder{color:#6f6a7c}
+.sugg{position:absolute;left:0;right:-110px;top:calc(100% + 4px);background:#1d2132;border:1px solid var(--line);border-radius:10px;z-index:20;overflow:hidden;display:none;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+@media (max-width:860px){ .sugg{right:0} }
+.sugg.open{display:block}
+.sugg button{display:block;width:100%;text-align:left;border:none;background:none;color:var(--ivory);padding:8px 12px;cursor:pointer;border-top:1px solid rgba(43,47,66,.6)}
+.sugg button:first-child{border-top:none}
+.sugg button[aria-selected="true"],.sugg button:hover{background:rgba(217,164,65,.12)}
+.sugg .nm{font-family:var(--display);font-size:17px}
+.sugg .mt{font-size:12px;color:var(--muted);margin-left:8px}
+.sugg .sc{display:block;font-size:12px;color:var(--muted)}
+.raga-info{font-size:13.5px;color:var(--muted);min-height:1.4em;line-height:1.45}
+.raga-info b{font-family:var(--display);font-weight:400;font-size:18px;color:var(--brass);margin-right:8px}
+.crowd{color:var(--drutam);margin:0 0 10px}
+footer{font-size:.82rem;color:var(--muted);display:grid;gap:4px;border-top:1px solid var(--line);padding-top:14px}
+footer em{font-family:var(--display);font-style:normal;color:var(--text);font-size:.98rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Sing &amp; Scribe<span class="beta">Beta</span></h1>
+      <div class="sub">Choose your rāga, sing to the śruti and the tāḷam, and watch your notation scribed live</div>
+    </div>
+  </header>
+
+  <section class="ctrls">
+    <div class="panel group" aria-labelledby="lS">
+      <p class="label" id="lS">Śruti</p>
+      <div class="row2">
+        <select id="kattai" aria-label="Kaṭṭai, your Sa"></select>
+        <div class="seg" id="tuning" role="group" aria-label="First string">
+          <button data-t="pa">Pa</button><button data-t="ma">Ma</button><button data-t="sa">Sa only</button>
+        </div>
+      </div>
+      <div class="slider"><label for="tVol">Volume</label><input id="tVol" type="range" min="0" max="1" step="0.01"><output id="tVolOut"></output></div>
+      <div class="row2"><button class="btn" id="tPlay" aria-pressed="false">▶ Play tambura</button><span class="hint" id="tStatus"></span></div>
+    </div>
+
+    <div class="panel group" aria-labelledby="lT">
+      <p class="label" id="lT">Tāḷam</p>
+      <div class="talaname">Ādi tāḷam<small>Chaturaśra jāti Triputa · 4 + 2 + 2 = 8 counts</small></div>
+      <div class="slider"><label for="bpm">BPM</label><input id="bpm" type="range" min="40" max="120" step="1"><output id="bpmOut"></output></div>
+      <div class="row2" style="justify-content:space-between">
+        <span style="font-size:.92rem">Swaras per count</span>
+        <div class="seg" id="speed" role="group" aria-label="Swaras per count">
+          <button data-s="1" title="First speed">1</button><button data-s="2" title="Second speed">2</button><button data-s="4" title="Third speed">4</button>
+        </div>
+      </div>
+      <div class="slider"><label for="lVol">Volume</label><input id="lVol" type="range" min="0" max="1" step="0.01"><output id="lVolOut"></output></div>
+      <div class="row2"><button class="btn" id="lPlay" aria-pressed="false">▶ Play tāḷam</button></div>
+    </div>
+
+    <div class="panel group" aria-labelledby="lL">
+      <p class="label" id="lL">Your voice</p>
+      <div class="row2"><button class="btn sing" id="sing" aria-pressed="false"><span class="recdot"></span><span id="singText">Sing</span></button></div>
+      <p class="hint" id="singHint">Choose the rāga first. Sing starts the tambura and tāḷam if they are not playing: listen to one āvartanam, then come in on samam.</p>
+      <div class="raga-row">
+        <div class="raga-box">
+          <input id="ragaIn" type="text" autocomplete="off" spellcheck="false" placeholder="Rāga: Mōhanam, Tōḍi… or a scale" role="combobox" aria-expanded="false" aria-controls="sugg" aria-label="Rāga">
+          <div class="sugg" id="sugg" role="listbox"></div>
+        </div>
+        <button class="btn" id="ragaClear">Any swara</button>
+      </div>
+      <div class="raga-info" id="ragaInfo"></div>
+      <label class="chk" id="variantsRow" hidden><input type="checkbox" id="variants"> Show variants (R₂, G₃…)</label>
+      <div class="slider"><label for="offset" title="Move the notation earlier or later, if your swaras keep landing a slot late or early">Timing</label><input id="offset" type="range" min="-200" max="500" step="10"><output id="offsetOut"></output></div>
+      <div class="row2"><button class="btn" id="calib">Set timing by singing</button></div>
+      <p class="hint" id="calibMsg" hidden></p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="lW">
+    <div class="stagehead">
+      <div>
+        <p class="label" id="lW" style="margin-bottom:4px">Your singing, in Ādi tāḷam</p>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--laghu)"></i>Laghu · 4 counts</span>
+          <span><i class="dot" style="background:var(--drutam)"></i>Drutam · 2 + 2</span>
+          <span><i class="dot" style="background:var(--samam)"></i>Samam</span>
+          <span>, held · – silent</span>
+        </div>
+      </div>
+      <div class="live" aria-live="off"><div class="live-sw" id="liveSw">–</div><div class="live-meta" id="liveMeta">Not listening</div></div>
+    </div>
+    <p class="hint crowd" id="crowd" hidden></p>
+    <div class="sheet" id="sheet"><div class="empty" id="empty">Each āvartanam you sing appears here as a row: your voice drawn against the swaras of your śruti, and beneath it, the swara heard in each part of each count.</div></div>
+  </section>
+
+  <section class="panel notabox" aria-labelledby="lN">
+    <div class="row2">
+      <p class="label" id="lN" style="margin:0">Notation</p>
+      <div class="row2"><button class="btn" id="copy">Copy</button><button class="btn" id="clear">Clear</button></div>
+    </div>
+    <textarea id="nota" readonly spellcheck="false" placeholder="S R G M | P D | N Ṡ ||"></textarea>
+    <p class="hint">Headphones work best, so the microphone hears your voice and not the tambura or the tāḷam. A swara is written once your voice holds steady on it for a moment, in the part of the count where it began, and written again whenever you sing it afresh, as in janta varisai; two swaras begun in the same part are written side by side, and a swara carried on into the next part is written as a comma. Gamakas are read by where they rest, so a moving swara may be written as its neighbour. Choosing the rāga makes the reading far sharper: only its swaras are listened for, with their own names. The list is a working set, not a complete one: all 72 mēḷakartas and 109 janya rāgas, as in Shruti. For a rāga not listed, type its scale (S R2 G3 P D2).</p>
+  </section>
+
+  <footer>
+    <em>Sing &amp; Scribe: you sing, and it scribes. Each swara in its rāga, each in its place in the tāḷam.</em>
+    <span>Visualization by Lakshmi Ganesan · First experiment, 14 December 2026 · Tambura from Shruti and tāḷam from Samam, synthesised in your browser · Your voice is listened to on this device and never recorded or sent anywhere</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // ---------- data (from Shruti) ----------
+  const KATTAI = [
+    {id:'L6',k:'6',low:true,note:'A2',midi:45},{id:'L65',k:'6½',low:true,note:'A♯2',midi:46},{id:'L7',k:'7',low:true,note:'B2',midi:47},
+    {id:'1',k:'1',note:'C3',midi:48},{id:'15',k:'1½',note:'C♯3',midi:49},{id:'2',k:'2',note:'D3',midi:50},{id:'25',k:'2½',note:'D♯3',midi:51},
+    {id:'3',k:'3',note:'E3',midi:52},{id:'4',k:'4',note:'F3',midi:53},{id:'45',k:'4½',note:'F♯3',midi:54},{id:'5',k:'5',note:'G3',midi:55},
+    {id:'55',k:'5½',note:'G♯3',midi:56},{id:'6',k:'6',note:'A3',midi:57},{id:'65',k:'6½',note:'A♯3',midi:58},{id:'7',k:'7',note:'B3',midi:59},
+  ];
+  const TUNINGS = {pa:{name:'Pa',ratio:3/4}, ma:{name:'Ma',ratio:2/3}, sa:{name:'Sa',ratio:1}};
+  const SWARAS = [
+    {s:'S',sub:'',v:1},{s:'R',sub:'₁',v:16/15},{s:'R',sub:'₂',v:9/8},{s:'R',sub:'₃',v:6/5},{s:'G',sub:'₃',v:5/4},{s:'M',sub:'₁',v:4/3},
+    {s:'M',sub:'₂',v:45/32},{s:'P',sub:'',v:3/2},{s:'D',sub:'₁',v:8/5},{s:'D',sub:'₂',v:5/3},{s:'D',sub:'₃',v:16/9},{s:'N',sub:'₃',v:15/8},
+  ];
+  const swCents = SWARAS.map(sw => 1200 * Math.log2(sw.v));
+
+  // Ādi tāḷam: laghu of 4 (clap + three fingers), two drutams (clap, wave)
+  const TALA = {
+    name:'Ādi', counts:8,
+    kinds:['clap','finger','finger','finger','clap','wave','clap','wave'],
+    kriya:['clap','2','3','4','clap','wave','clap','wave'],
+    anga:['L','L','L','L','D','D','D','D'],
+    bars:[4, 6],            // a single bar after these counts; a double bar at the end
+  };
+
+  // ---------- settings ----------
+  const state = {kattai:'4', tuning:'pa', tVol:0.5, lVol:0.6, bpm:60, speed:1, offset:0, variants:false, raga:''};
+  try {
+    const sh = JSON.parse(localStorage.getItem('shruti-settings-v2') || 'null');   // your Sa from Shruti, if set on this site
+    if (sh && KATTAI.some(x => x.id === sh.kattai)) state.kattai = sh.kattai;
+    const saved = JSON.parse((localStorage.getItem('singandscribe-settings-v1') || localStorage.getItem('swaralaya-settings-v1') || localStorage.getItem('pathantaram-settings-v1')) || 'null');
+    if (saved) Object.assign(state, saved);
+    if (!KATTAI.some(x => x.id === state.kattai)) state.kattai = '4';
+    state.tuning = 'pa';    // as in Shruti: always open on Pañcama
+  } catch (e) {}
+  const save = () => { try { localStorage.setItem('singandscribe-settings-v1', JSON.stringify(state)); } catch (e) {} };
+  const cur = () => KATTAI.find(x => x.id === state.kattai);
+  const saHz = () => 440 * Math.pow(2, (cur().midi - 69) / 12);
+  const stringHz = () => { const sa = saHz(); return [sa * TUNINGS[state.tuning].ratio, sa, sa, sa / 2]; };
+
+  // ---------- audio context (one clock for drone, tāḷam and microphone) ----------
+  let ctx = null, master, talaBus, nb;
+  function ensureCtx(){
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    try { ctx = new AC({latencyHint:'interactive', sampleRate:48000}); } catch (e) { ctx = new AC(); }
+    master = ctx.createGain(); master.gain.value = state.tVol;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 42; hp.Q.value = 0.7;
+    const warm = ctx.createBiquadFilter(); warm.type = 'peaking'; warm.frequency.value = 190; warm.Q.value = 0.9; warm.gain.value = 1.5;
+    const soft1 = ctx.createBiquadFilter(); soft1.type = 'lowpass'; soft1.frequency.value = 2600; soft1.Q.value = 0.5;
+    const soft2 = ctx.createBiquadFilter(); soft2.type = 'highshelf'; soft2.frequency.value = 1500; soft2.gain.value = -9;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 2.5; comp.attack.value = 0.01; comp.release.value = 0.4;
+    const dry = ctx.createGain(); dry.gain.value = 0.64;
+    const wet = ctx.createGain(); wet.gain.value = 0.27;
+    const conv = ctx.createConvolver(); conv.buffer = makeIR(3.2);
+    master.connect(hp); hp.connect(warm); warm.connect(soft1); soft1.connect(soft2);
+    soft2.connect(dry); soft2.connect(conv); conv.connect(wet);
+    const out = ctx.createGain(); out.gain.value = 0.7;
+    dry.connect(comp); wet.connect(comp); comp.connect(out); out.connect(ctx.destination);
+    talaBus = ctx.createGain(); talaBus.gain.value = state.lVol * 0.9; talaBus.connect(ctx.destination);
+    nb = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate);
+    const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  // iPhone / iPad: a playback session, a silent looping <audio>, and a resume inside the tap (as in Shruti and Samam)
+  let silentEl = null;
+  function silentWavURL(){
+    const sr = 8000, n = sr / 4, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0,'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36,'data'); v.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([buf], {type:'audio/wav'}));
+  }
+  function unlockAudio(){
+    try { if (navigator.audioSession && !micStream) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try {
+      if (!silentEl){ silentEl = new Audio(silentWavURL()); silentEl.loop = true; silentEl.setAttribute('playsinline', ''); }
+      const p = silentEl.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+    ensureCtx();
+    if (ctx.state !== 'running'){ try { ctx.resume(); } catch (e) {} }
+  }
+  ['touchend', 'pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => unlockAudio(), {once:true, passive:true}));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running'){ try { ctx.resume(); } catch (e) {} } });
+
+  // ---------- tambura (Shruti's engine, unchanged) ----------
+  function makeIR(sec){
+    const sr = ctx.sampleRate, n = Math.floor(sec * sr);
+    const ir = ctx.createBuffer(2, n, sr);
+    const modes = [[118, .32, .55], [232, .24, .38], [405, .18, .26], [690, .11, .16], [1140, .07, .10], [1720, .04, .07]];
+    for (let ch = 0; ch < 2; ch++){
+      const d = ir.getChannelData(ch); let lp = 0;
+      modes.forEach(([f, a, tau]) => {
+        const ff = f * (1 + (ch ? 0.012 : -0.008)), ph = Math.random() * 6.28;
+        for (let i = 0; i < n; i++){ const t = i / sr; if (t > tau * 6) break; d[i] += a * Math.exp(-t / tau) * Math.sin(6.283185 * ff * t + ph); }
+      });
+      [0.011, 0.019, 0.027, 0.041, 0.058].forEach((t0, j) => { const i = Math.floor((t0 + (ch ? 0.003 : 0)) * sr); d[i] += (0.5 - j * 0.07) * (j % 2 ? -1 : 1); });
+      for (let i = 0; i < n; i++){
+        const t = i / sr;
+        const v = (Math.random() * 2 - 1) * Math.exp(-t * 2.1) * Math.min(1, t / 0.02);
+        lp = lp * 0.6 + v * 0.4;
+        d[i] += lp * 0.55;
+      }
+      let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(d[i]));
+      for (let i = 0; i < n; i++) d[i] /= pk * 1.6;
+    }
+    return ir;
+  }
+
+  // A tambura string, built partial by partial (self-contained so it can run in a worker).
+  // Jivāri model: the string grazes the curved bridge, so (1) a bright band of overtones
+  // sweeps downward as the pluck decays, (2) a moving comb of notches gives the swirling,
+  // phaser-like shimmer, (3) the first instants carry an extra metallic twang.
+  // Each partial also beats gently, like a real string's two planes of vibration, differently in L and R.
+  function renderString(f, bright, dur, sr, seed){
+    let st = seed >>> 0;
+    const rnd = () => { st += 0x6D2B79F5; let t = st; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const N = Math.floor(dur * sr), L = new Float32Array(N), R = new Float32Array(N);
+    const maxF = Math.min(sr * 0.46, 13000);
+    const K = Math.min(150, Math.floor(maxF / f));
+    const BL = 64, TWO_PI = 6.283185307;
+    for (let k = 1; k <= K; k++){
+      const fk = k * f * Math.sqrt(1 + 0.000004 * k * k);
+      if (fk > maxF) break;
+      const w = TWO_PI * fk / sr, cr = Math.cos(w), ci = Math.sin(w);
+      const ph = rnd() * TWO_PI;
+      let re = Math.cos(ph), im = Math.sin(ph);
+      const base = k === 1 ? 0.7 : 1.15 / Math.pow(k, 0.8);
+      const decay = 0.17 + 0.011 * k + 0.00022 * k * k;
+      const m = 0.10 + 0.22 * Math.min(1, k / 10);
+      const rL = 0.12 + rnd() * 0.9, rR = 0.12 + rnd() * 0.9, pL = rnd() * TWO_PI, pR = rnd() * TWO_PI;
+      const twK = Math.min(1, fk / 2400);
+      let aL0 = 0, aR0 = 0;
+      for (let b0 = 0; b0 < N; b0 += BL){
+        const t = (b0 + BL) / sr;
+        const beta = 0.011 + 0.052 * (1 - Math.exp(-t / 1.7));
+        const comb = 1 - bright * 0.72 * (1 - Math.abs(Math.sin(Math.PI * k * beta)));
+        const fc = 380 + 3700 * Math.exp(-t / 1.35);
+        const dd = Math.log2(fk / fc);
+        const band = 1 + bright * 3.6 * Math.exp(-(dd * dd) / 0.22) * (0.35 + 0.65 * Math.exp(-t * 0.32));
+        const twang = 1 + 1.1 * Math.exp(-t / 0.028) * twK;
+        const env = base * Math.exp(-decay * t) * band * comb * twang * Math.min(1, t / 0.0025);
+        const aL = env * (1 + m * Math.sin(TWO_PI * rL * t + pL));
+        const aR = env * (1 + m * Math.sin(TWO_PI * rR * t + pR));
+        const end = Math.min(N, b0 + BL), n = end - b0;
+        const sL = (aL - aL0) / n, sR = (aR - aR0) / n;
+        let xL = aL0, xR = aR0;
+        for (let i = b0; i < end; i++){
+          L[i] += xL * im; R[i] += xR * im;
+          const nr = re * cr - im * ci; im = re * ci + im * cr; re = nr;
+          xL += sL; xR += sR;
+        }
+        const mag = Math.sqrt(re * re + im * im); re /= mag; im /= mag;
+        aL0 = aL; aR0 = aR;
+        if (env < 2e-5 && t > 0.6) break;
+      }
+    }
+    // the pluck itself: a few milliseconds of bright fingertip-on-wire noise
+    let prev = 0;
+    const nN = Math.floor(0.018 * sr);
+    for (let i = 0; i < nN; i++){
+      const x = (rnd() * 2 - 1) * Math.exp(-i / (0.0035 * sr));
+      const hpv = x - prev; prev = x;
+      L[i] += hpv * 0.12; R[i] += hpv * 0.11;
+    }
+    const fade = Math.floor(0.5 * sr);
+    for (let i = 0; i < fade; i++){ const g = i / fade; L[N - 1 - i] *= g; R[N - 1 - i] *= g; }
+    let peak = 0; for (let i = 0; i < N; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+    if (peak > 0){ const g = 0.9 / peak; for (let i = 0; i < N; i++){ L[i] *= g; R[i] *= g; } }
+    return {L, R};
+  }
+
+  // Render off the main thread so the drone never stutters while retuning.
+  let worker = null, jobId = 0; const jobs = new Map();
+  try {
+    const src = `const renderString = ${renderString.toString()};
+      onmessage = e => { const d = e.data; const r = renderString(d.f, d.bright, d.dur, d.sr, d.seed);
+        postMessage({id: d.id, L: r.L, R: r.R}, [r.L.buffer, r.R.buffer]); };`;
+    worker = new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'})));
+    worker.onmessage = e => { const j = jobs.get(e.data.id); if (j){ jobs.delete(e.data.id); j(e.data); } };
+    worker.onerror = () => { worker = null; };
+  } catch (e) { worker = null; }
+  function renderAsync(f, bright, dur, seed){
+    const sr = ctx.sampleRate;
+    if (!worker) return new Promise(r => setTimeout(() => r(renderString(f, bright, dur, sr, seed)), 0));
+    return new Promise(r => { const id = ++jobId; jobs.set(id, r); worker.postMessage({id, f, bright, dur, sr, seed}); });
+  }
+  function toBuffer(r){
+    const b = ctx.createBuffer(2, r.L.length, ctx.sampleRate);
+    b.getChannelData(0).set(r.L); b.getChannelData(1).set(r.R);
+    return b;
+  }
+
+
+  let buffers = null, renderToken = 0, tPlaying = false, tTimer = null, tNext = 0, tStep = 0, tCycleStart = 0;
+  const CYCLE = 4.2, JIVARI = 0.45, PATTERN = [0, 0.23, 0.46, 0.69];
+  const lastVoice = [null, null, null, null];
+  async function rebuild(){
+    if (!ctx) return;
+    const token = ++renderToken; $('tStatus').textContent = 'Tuning…';
+    const hz = stringHz(), dur = CYCLE + 3;
+    const parts = await Promise.all([
+      renderAsync(hz[0], JIVARI, dur, 101), renderAsync(hz[1], JIVARI, dur, 202),
+      renderAsync(hz[2] * Math.pow(2, 0.6 / 1200), JIVARI, dur, 303), renderAsync(hz[3], JIVARI * 0.92, dur, 404)]);
+    if (token !== renderToken) return;
+    buffers = parts.map(toBuffer);
+    $('tStatus').textContent = tPlaying ? `${TUNINGS[state.tuning].name} · Sa · Sa · low Sa` : '';
+  }
+  function pluck(i, when){
+    const src = ctx.createBufferSource(); src.buffer = buffers[i];
+    const g = ctx.createGain(), vel = [0.6, 0.52, 0.5, 0.7][i] * (0.92 + Math.random() * 0.08);
+    g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(vel, when + 0.02);
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (pan){ pan.pan.value = [-0.22, -0.07, 0.07, 0.22][i]; src.connect(g); g.connect(pan); pan.connect(master); } else { src.connect(g); g.connect(master); }
+    const prev = lastVoice[i];
+    if (prev){ try { prev.g.gain.setTargetAtTime(0, when, 0.03); prev.src.stop(when + 0.3); } catch (e) {} }
+    src.start(when); lastVoice[i] = {src, g};
+  }
+  function tSched(){
+    if (!buffers) return;
+    while (tNext < ctx.currentTime + 0.15){
+      pluck(tStep, tNext + (Math.random() - 0.5) * 0.012);
+      tStep++; if (tStep === 4){ tStep = 0; tCycleStart += CYCLE; }
+      tNext = tCycleStart + PATTERN[tStep] * CYCLE;
+    }
+  }
+  async function tStart(){
+    unlockAudio(); try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) {}
+    tPlaying = true; tUI();
+    if (!buffers) await rebuild();
+    tCycleStart = ctx.currentTime + 0.08; tStep = 0; tNext = tCycleStart;
+    clearInterval(tTimer); tTimer = setInterval(tSched, 25); tSched();
+    $('tStatus').textContent = `${TUNINGS[state.tuning].name} · Sa · Sa · low Sa`;
+  }
+  function tStop(){
+    tPlaying = false; tUI(); clearInterval(tTimer); tTimer = null;
+    const now = ctx ? ctx.currentTime : 0;
+    lastVoice.forEach((v, i) => { if (v){ try { v.g.gain.setTargetAtTime(0, now, 0.4); v.src.stop(now + 2.5); } catch (e) {} lastVoice[i] = null; } });
+    $('tStatus').textContent = '';
+  }
+  function tUI(){ $('tPlay').setAttribute('aria-pressed', tPlaying); $('tPlay').textContent = tPlaying ? '■ Stop tambura' : '▶ Play tambura'; }
+
+  // ---------- tāḷam (Samam's sounds) ----------
+  function noise(t, f, q, dur, g){ const s = ctx.createBufferSource(); s.buffer = nb; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+    const G = ctx.createGain(); G.gain.setValueAtTime(g, t); G.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(bp).connect(G).connect(talaBus); s.start(t); s.stop(t + dur + .02); }
+  function tone(t, f, dur, g, type = 'sine'){ const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+    const G = ctx.createGain(); G.gain.setValueAtTime(g, t); G.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(G).connect(talaBus); o.start(t); o.stop(t + dur + .02); }
+  function mridangam(t){
+    const f0 = 196, bus = ctx.createGain(); bus.gain.value = .65; bus.connect(talaBus);
+    [[1,.42,1.1],[2,.26,.75],[3,.17,.5],[4,.10,.32],[5,.06,.22]].forEach(([h, g, d]) => {
+      const o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(f0 * h * 1.012, t); o.frequency.exponentialRampToValueAtTime(f0 * h, t + .04);
+      const G = ctx.createGain(); G.gain.setValueAtTime(0, t); G.gain.linearRampToValueAtTime(g, t + .004);
+      G.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(G).connect(bus); o.start(t); o.stop(t + d + .03);
+    });
+    const b = ctx.createOscillator(); b.type = 'sine'; b.frequency.setValueAtTime(118, t); b.frequency.exponentialRampToValueAtTime(76, t + .28);
+    const bg = ctx.createGain(); bg.gain.setValueAtTime(0, t); bg.gain.linearRampToValueAtTime(.55, t + .006); bg.gain.exponentialRampToValueAtTime(.0008, t + .42);
+    b.connect(bg).connect(bus); b.start(t); b.stop(t + .45);
+  }
+  const SND = {
+    clap: t => { noise(t, 1300, 1.2, .09, .9); noise(t + .008, 900, 1.5, .07, .5); },
+    finger: t => tone(t, 1150, .05, .33, 'triangle'),
+    wave: t => noise(t, 520, .8, .16, .35),
+    samam: t => mridangam(t),
+  };
+
+  let lPlaying = false, lTimer = null, raf = 0, T0 = 0, nextBeat = 0, take = 0;
+  const countDur = () => 60 / state.bpm;
+  const cycleDur = () => countDur() * TALA.counts;
+  const slotDur = () => countDur() / state.speed;
+  const slotsPerCycle = () => TALA.counts * state.speed;
+  function lSched(){
+    while (T0 + nextBeat * countDur() < ctx.currentTime + 0.12){
+      const t = T0 + nextBeat * countDur(), c = nextBeat % TALA.counts;
+      SND[TALA.kinds[c]](t); if (c === 0) SND.samam(t);
+      nextBeat++;
+    }
+  }
+  async function lStart(){
+    unlockAudio(); try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) {}
+    lPlaying = true; take++; T0 = ctx.currentTime + 0.25; nextBeat = 0;
+    resetDecoder();
+    clearInterval(lTimer); lTimer = setInterval(lSched, 25); lSched();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    lUI();
+  }
+  function lStop(){
+    if (micStream) stopMic();
+    lPlaying = false; clearInterval(lTimer); lTimer = null; cancelAnimationFrame(raf);
+    lUI(); if (curRow) drawRow(curRow);
+  }
+  function lUI(){
+    $('lPlay').setAttribute('aria-pressed', lPlaying); $('lPlay').textContent = lPlaying ? '■ Stop tāḷam' : '▶ Play tāḷam';
+    $('bpm').disabled = lPlaying;   // the grid is built on a steady count
+    document.querySelectorAll('#speed button').forEach(b => b.disabled = lPlaying);
+  }
+
+  // ---------- microphone + pitch (Shruti's swara detector) ----------
+  // YIN (de Cheveigné & Kawahara, 2002): finds the repetition period of the voice.
+  // Returns the frequency and its aperiodicity (0 = perfectly periodic, so a confident reading).
+  function yin(buf, sr, n = buf.length){
+    const half = Math.floor(n / 2);
+    let rms = 0; for (let i = 0; i < n; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / n); if (rms < 0.01) return null;
+    const minTau = Math.max(2, Math.floor(sr / 1100)), maxTau = Math.min(half - 1, Math.floor(sr / 60));
+    const d = new Float32Array(maxTau + 2);
+    for (let tau = 1; tau <= maxTau + 1; tau++){
+      let sum = 0;
+      for (let i = 0; i < half; i++){ const x = buf[i] - buf[i + tau]; sum += x * x; }
+      d[tau] = sum;
+    }
+    let run = 0; d[0] = 1;
+    for (let tau = 1; tau <= maxTau + 1; tau++){ run += d[tau]; d[tau] = run ? d[tau] * tau / run : 1; }
+    let tau = -1;
+    for (let t = minTau; t <= maxTau; t++){
+      if (d[t] < 0.15){ while (t + 1 <= maxTau && d[t + 1] < d[t]) t++; tau = t; break; }
+    }
+    if (tau < 0) return null;
+    const a = d[tau - 1], b = d[tau], c = d[tau + 1];
+    const shift = (a - 2 * b + c) ? (a - c) / (2 * (a - 2 * b + c)) : 0;
+    return {f: sr / (tau + shift), ap: b};
+  }
+  // Fast path for the swara detector: a short 43 ms window, halved in sample rate,
+  // read every 15 ms, so a note is caught within a few hundredths of a second.
+  let dec = null;
+  function yinFast(buf, sr){
+    const n = buf.length >> 1;
+    if (!dec || dec.length !== n) dec = new Float32Array(n);
+    for (let i = 0; i < n; i++) dec[i] = 0.5 * (buf[2 * i] + buf[2 * i + 1]);
+    return yin(dec, sr / 2, n);
+  }
+
+  function placeSwara(c){
+    const oct = Math.floor(Math.round(c) / 1200);
+    let within = c - oct * 1200, best = 0;
+    for (let i = 1; i <= 12; i++){ const ref = i === 12 ? 1200 : swCents[i], bref = best === 12 ? 1200 : swCents[best]; if (Math.abs(within - ref) < Math.abs(within - bref)) best = i; }
+    let octave = oct, idx = best;
+    const off = within - (best === 12 ? 1200 : swCents[best]);
+    if (idx === 12){ idx = 0; octave += 1; }
+    return {idx, octave, off, key: octave * 12 + idx};
+  }
+  const SUBS = '₀₁₂₃₄₅₆₇₈₉';
+  const subOf = code => code.length > 1 ? SUBS[+code[1]] : '';
+  // with a rāga chosen, swaras carry the rāga's own names (G₂, not R₃), written as plain letters unless variants are asked for
+  function labelFor(key, code, plain){
+    const octave = Math.floor(key / 12), idx = ((key % 12) + 12) % 12, sw = SWARAS[idx];
+    const mark = octave < 0 ? '\u0323' : octave > 0 ? '\u0307' : '';
+    if (code) return code[0] + mark + (plain ? '' : subOf(code));
+    return sw.s + mark + (plain ? '' : sw.sub);
+  }
+  const plainNames = () => !!raga && !state.variants;
+  // the nearest swara: any of the 12 positions, or with a rāga chosen, only the rāga's own swaras
+  function place(c){
+    if (!raga){
+      const p = placeSwara(c);
+      return {...p, code: null, rank: p.key, center: p.octave * 1200 + swCents[p.idx]};
+    }
+    const oct = Math.floor(c / 1200); let best = null;
+    for (let o = oct - 1; o <= oct + 1; o++){
+      raga.allowed.forEach((a, pos) => {
+        const center = o * 1200 + swCents[a.idx], off = c - center;
+        if (!best || Math.abs(off) < Math.abs(best.off)) best = {idx: a.idx, code: a.code, octave: o, off, key: o * 12 + a.idx, rank: o * raga.allowed.length + pos, center};
+      });
+    }
+    return best;
+  }
+
+  // ---------- listening: every microphone sample, read in 5 ms steps ----------
+  // An AudioWorklet hands over every sample with its exact time on the audio clock, so nothing falls
+  // between readings and each swara is timed against the same clock that plays the tāḷam.
+  // Each step looks at a short window (32 ms, longer only for very low śrutis) and finds its pitch with YIN,
+  // searching only the range a voice can sing on this śruti (mandra Sa to ati-tāra Sa).
+  let micStream = null, micSrc = null, tapNode = null, tapLoaded = false, procNode = null, winHalf = 0.016;
+  const TAP_SRC = `class Tap extends AudioWorkletProcessor{
+    constructor(){ super(); this.b = new Float32Array(512); this.n = 0; this.f = 0; }
+    process(inputs){ const ch = inputs[0] && inputs[0][0];
+      if (ch){ if (this.n === 0) this.f = currentFrame; this.b.set(ch, this.n); this.n += ch.length;
+        if (this.n >= 512){ this.port.postMessage({f: this.f, d: this.b.slice(0, this.n)}); this.n = 0; } }
+      return true; } }
+    registerProcessor('singandscribe-tap', Tap);`;
+  const det = {};
+  function detReset(sr){
+    const sa = saHz(), fmin = Math.max(45, sa * 0.5 * 0.85), fmax = Math.min(1400, sa * 4 * 1.12);
+    det.sr = sr; det.fmin = fmin; det.fmax = fmax;
+    det.W = 2 * Math.round(sr * Math.max(0.032, 2.15 / fmin) / 2);       // window: long enough for two periods of the lowest swara
+    det.H = Math.round(sr * 0.005);                                        // a reading every 5 ms
+    det.size = 1 << 15; det.ring = new Float32Array(det.size); det.total = 0; det.nextC = det.W / 2;
+    det.buf = new Float32Array(det.W); det.dec = new Float32Array(det.W / 2);
+    det.d = new Float32Array(det.W / 4 + 2);
+    det.raw = []; det.lastHz = null; det.lastT = -1; det.octSusp = 0; det.floor = 0; det.E = Math.round(sr * 0.010);
+    winHalf = det.W / sr / 2;
+  }
+  // YIN on the window, decimated to half the sample rate, searching only between fmin and fmax
+  function yinR(x, sr, n){
+    const half = n >> 1;
+    let rms = 0; for (let i = 0; i < n; i++) rms += x[i] * x[i];
+    rms = Math.sqrt(rms / n); if (rms < 0.003) return null;
+    const minTau = Math.max(2, Math.floor(sr / det.fmax)), maxTau = Math.min(half - 1, Math.ceil(sr / det.fmin));
+    const d = det.d; d[0] = 1; let run = 0;
+    for (let tau = 1; tau <= maxTau + 1; tau++){
+      let sum = 0; for (let i = 0; i < half; i++){ const v = x[i] - x[i + tau]; sum += v * v; }
+      run += sum; d[tau] = run ? sum * tau / run : 1;
+    }
+    let tau = -1;
+    for (let t = minTau; t <= maxTau; t++){
+      if (d[t] < 0.2){ while (t + 1 <= maxTau && d[t + 1] < d[t]) t++; tau = t; break; }
+    }
+    if (tau < 0) return null;
+    // octave check: a voice mixed with the drone, or a swara in motion, can make the period twice as long look best;
+    // if half the period is nearly as good, the higher octave is the one being sung
+    const h2 = Math.round(tau / 2);
+    if (h2 >= minTau){ let m = h2; for (let k = h2 - 2; k <= h2 + 2; k++) if (k >= minTau && d[k] < d[m]) m = k;
+      if (d[m] < 0.3 && d[m] < d[tau] + 0.12) tau = m; }
+    const a = d[tau - 1], b = d[tau], c = d[tau + 1];
+    const shift = (a - 2 * b + c) ? (a - c) / (2 * (a - 2 * b + c)) : 0;
+    return {f: sr / (tau + shift), ap: b};
+  }
+  // samples: the next block from the microphone; tStart: when its first sample was sung, on the tāḷam's clock
+  function analyse(samples, tStart){
+    const sr = det.sr, mask = det.size - 1;
+    const tBase = tStart - det.total / sr;                 // the time of sample 0, re-anchored every block
+    for (let i = 0; i < samples.length; i++) det.ring[(det.total + i) & mask] = samples[i];
+    det.total += samples.length;
+    while (det.nextC + det.W / 2 <= det.total){
+      const s0 = det.nextC - det.W / 2;
+      for (let i = 0; i < det.W; i++) det.buf[i] = det.ring[(s0 + i) & mask];
+      frameAt(tBase + det.nextC / sr);
+      det.nextC += det.H;
+    }
+  }
+  function frameAt(t){
+    const W = det.W, x = det.buf;
+    let e = 0; for (let i = 0; i < W; i++) e += x[i] * x[i];
+    const db = 10 * Math.log10(e / W + 1e-12);
+    // loudness of just the central 10 ms, sharp enough to catch the brief consonant between two sung swaras
+    let e2 = 0; const E = det.E, s0 = (W - E) >> 1; for (let i = s0; i < s0 + E; i++) e2 += x[i] * x[i];
+    const dbSharp = 10 * Math.log10(e2 / E + 1e-12);
+    // the room's quietest level, which includes any tambura reaching the microphone: it falls at once and rises slowly
+    det.floor = db < det.floor ? db : det.floor + 0.004;
+    let hz = null;
+    if (db > det.floor + 9 && db > -58){                     // only sound clearly above the drone and the room counts as voice
+      const n = W >> 1; for (let i = 0; i < n; i++) det.dec[i] = 0.5 * (x[2 * i] + x[2 * i + 1]);
+      const r = yinR(det.dec, det.sr / 2, n);
+      if (r){
+        let f = r.f;
+        // octave guard: a voice moving on (within 0.1 s) does not leap more than a fifth, so a reading that does,
+        // but lands near the last one when moved by an octave, is an octave slip; a real leap is accepted once it holds for 40 ms
+        if (det.lastHz && t - det.lastT < 0.1){
+          const jump = 1200 * Math.log2(f / det.lastHz), octs = Math.round(jump / 1200);
+          if (octs && Math.abs(jump) > 700 && Math.abs(jump - octs * 1200) < 450){ if (++det.octSusp < 8) f = f / Math.pow(2, octs); else det.octSusp = 0; } else det.octSusp = 0;
+        }
+        det.raw.push(f); if (det.raw.length > 3) det.raw.shift();
+        hz = det.raw.length === 3 ? [...det.raw].sort((a, b) => a - b)[1] : f;
+        det.lastHz = hz; det.lastT = t;
+      }
+    }
+    if (!hz && t - det.lastT > 0.012) det.raw.length = 0;
+    addFrame(t, hz ? 1200 * Math.log2(hz / saHz()) : null, dbSharp);
+  }
+  // how far the voice in the microphone lags the tāḷam you hear: the device's output and input delays, and your timing nudge
+  const lag = () => (ctx.outputLatency || 0) + (ctx.baseLatency || 0) + 0.01 + state.offset / 1000;
+  function voiceTime(){ return ctx.currentTime - winHalf - lag(); }
+
+  async function openMic(){
+    unlockAudio();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      $('singHint').textContent = 'This browser cannot reach the microphone here. Open Sing & Scribe from its own web address in Safari or Chrome.'; return false;
+    }
+    try {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+      micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:false}});
+    } catch (e){
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e2) {}
+      $('singHint').textContent = e && e.name === 'NotAllowedError' ? 'Microphone access was not allowed. Allow it for this site in your browser settings and try again.' : 'The microphone could not be opened.';
+      micStream = null; return false;
+    }
+    if (ctx.state !== 'running'){ try { await ctx.resume(); } catch (e) {} }
+    detReset(ctx.sampleRate);
+    micSrc = ctx.createMediaStreamSource(micStream);
+    const sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination);   // listened to, never played back
+    try {
+      if (!ctx.audioWorklet) throw 0;
+      if (!tapLoaded){ await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([TAP_SRC], {type:'application/javascript'}))); tapLoaded = true; }
+      tapNode = new AudioWorkletNode(ctx, 'singandscribe-tap', {numberOfInputs:1, numberOfOutputs:1, channelCount:1, channelCountMode:'explicit'});
+      tapNode.port.onmessage = e => analyse(e.data.d, e.data.f / ctx.sampleRate - lag());
+      micSrc.connect(tapNode); tapNode.connect(sink);
+    } catch (e){
+      // older browsers: a script processor also delivers every sample, timed a little less exactly
+      tapNode = null;
+      procNode = ctx.createScriptProcessor(1024, 1, 1);
+      procNode.onaudioprocess = ev => analyse(new Float32Array(ev.inputBuffer.getChannelData(0)), (ev.playbackTime || ctx.currentTime) - 1024 / ctx.sampleRate * 2 - lag());
+      micSrc.connect(procNode); procNode.connect(sink);
+    }
+    return true;
+  }
+  async function startMic(){
+    if (calib) return;
+    if (!await openMic()) return;
+    if (!tPlaying) tStart();
+    if (!lPlaying) await lStart();
+    $('sing').setAttribute('aria-pressed', 'true'); $('singText').textContent = 'Stop listening';
+    $('liveMeta').textContent = 'Listening… come in on samam';
+  }
+  function closeMic(){
+    try { micSrc && micSrc.disconnect(); } catch (e) {}
+    try { tapNode && (tapNode.port.onmessage = null, tapNode.disconnect()); } catch (e) {}
+    try { procNode && (procNode.onaudioprocess = null, procNode.disconnect()); } catch (e) {}
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
+    micStream = micSrc = tapNode = procNode = null;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
+  function stopMic(){
+    closeMic();
+    flushDecoder(true);
+    $('sing').setAttribute('aria-pressed', 'false'); $('singText').textContent = 'Sing';
+    $('liveSw').textContent = '–'; $('liveMeta').textContent = 'Not listening';
+  }
+
+  // ---------- setting the timing by singing ----------
+  // Every setup has its own delays: the tāḷam reaches your ears a little late (Bluetooth headphones most of all),
+  // your voice reaches the page a little late, and singers lean slightly ahead of or behind the beat.
+  // Browsers report only part of this, so the surest measure is to sing to clicks and see where the voice lands.
+  // The page plays four clicks to listen to, then eight to sing a short "sa" on, and moves the notation by the median gap.
+  let calib = null;
+  const CALIB_GAP = 0.9;
+  async function startCalib(){
+    if (calib) return;
+    if (micStream) stopMic();
+    if (lPlaying) lStop();
+    if (!await openMic()) return;
+    const t0 = ctx.currentTime + 0.8;
+    calib = {clicks: [], onsets: [], lastVoiced: -1, t0};
+    for (let i = 0; i < 12; i++){
+      const tc = t0 + i * CALIB_GAP;
+      if (i < 4) SND.finger(tc); else { SND.clap(tc); calib.clicks.push(tc); }
+    }
+    $('calib').disabled = true; $('sing').disabled = true;
+    const msg = $('calibMsg'); msg.hidden = false;
+    calib.timer = setInterval(() => {
+      const k = Math.floor((ctx.currentTime - t0) / CALIB_GAP);
+      msg.textContent = k < 4 ? `Listen… ${Math.max(1, k + 1)} of 4. Then sing a short “sa” on each clap.`
+        : k < 12 ? `Sing “sa” on each clap: ${k - 3} of 8` : 'Measuring…';
+    }, 100);
+    setTimeout(finishCalib, (t0 + 12 * CALIB_GAP + 0.7 - ctx.currentTime) * 1000);
+  }
+  function calibFrame(t, c){
+    if (c == null) return;
+    if (calib.lastVoiced < 0 || t - calib.lastVoiced > 0.08) calib.onsets.push(t);   // a fresh start after a pause
+    calib.lastVoiced = t;
+  }
+  function finishCalib(){
+    const cb = calib; clearInterval(cb.timer); closeMic(); calib = null;
+    $('calib').disabled = false; $('sing').disabled = false;
+    const gaps = [];
+    cb.clicks.forEach(tc => {
+      let best = null; cb.onsets.forEach(o => { const d = o - tc; if (d > -0.3 && d < 0.6 && (best == null || Math.abs(d) < Math.abs(best))) best = d; });
+      if (best != null) gaps.push(best);
+    });
+    const msg = $('calibMsg');
+    if (gaps.length < 5){ msg.textContent = `Heard ${gaps.length} of the 8 “sa”s, too few to measure. Try again, a little louder, one short “sa” on each clap.`; return; }
+    gaps.sort((a, b) => a - b);
+    const med = gaps[gaps.length >> 1];
+    const spread = Math.round((gaps[Math.floor(gaps.length * 0.75)] - gaps[Math.floor(gaps.length * 0.25)]) * 1000);
+    const next = Math.max(-200, Math.min(500, Math.round((state.offset + med * 1000) / 10) * 10));
+    if (Math.abs(next - state.offset) < 15){
+      msg.textContent = `Your timing is already right: your voice landed within ${Math.abs(Math.round(med * 1000))} ms of the claps. Timing stays at ${state.offset > 0 ? '+' : ''}${state.offset} ms.`; return;
+    }
+    state.offset = next; render(); save();
+    msg.textContent = `Your voice was landing ${Math.abs(Math.round(med * 1000))} ms ${med > 0 ? 'after' : 'before'} the claps, so Sing & Scribe now allows for that: Timing ${next > 0 ? '+' : ''}${next} ms.` +
+        (spread > 120 ? ' Your “sa”s varied quite a bit, so you may like to run it once more.' : '');
+  }
+
+  // ---------- the decoder: your voice → swaras → the counts of the tāḷam ----------
+  // Step 1 (hear, below): a swara is heard once the voice holds steady near its position; glides are not written,
+  //   and a swara sung afresh (after a consonant, a breath, or a dip and swell of the voice) is written again.
+  // Step 2: each swara is placed in the part of the count where it began. Nothing is dropped:
+  //   if you sing two swaras in one part of a count, both are written there, side by side.
+  const rows = [];            // one per āvartanam with voice in it, in order
+  const rowByKey = new Map();
+  const events = [];          // swaras heard in this take: {t (onset), end, key, code}
+  let curRow = null, nextSlot = 0, lastEvt = null;
+  const seg = {emitted: null, emittedC: null, lastVoiced: -1, gap: false, peak: -100, valley: null, articT: null, run: null};
+  let lo = -550, hi = 1300;   // cents shown: mandra Pa to just above tāra Sa, widened as you sing
+  function resetDecoder(){ nextSlot = 0; curRow = null; events.length = 0; lastEvt = null; Object.assign(seg, {emitted: null, emittedC: null, lastVoiced: -1, gap: false, peak: -100, valley: null, articT: null, run: null}); }
+  function rowFor(idx, create){
+    const k = take + ':' + idx;
+    let row = rowByKey.get(k);
+    if (!row && create){
+      row = {key:k, take, idx, start: T0 + idx * cycleDur(), cd: countDur(), speed: state.speed, frames: [], slots: new Array(slotsPerCycle()).fill(undefined), els: []};
+      for (let s = 0; s < Math.min(row.slots.length, nextSlot - idx * slotsPerCycle()); s++) row.slots[s] = {kind:'rest'};   // already passed in silence
+      rowByKey.set(k, row); rows.push(row); mountRow(row);
+    }
+    return row;
+  }
+  function addFrame(t, c, db = -20){
+    if (calib){ calibFrame(t, c); return; }
+    if (!lPlaying || t < T0) return;
+    const idx = Math.floor((t - T0) / cycleDur());
+    const row = rowFor(idx, c != null);
+    if (row){
+      row.frames.push({t, c});
+      curRow = row;
+      if (c != null && (c < lo + 60 || c > hi - 60)){ lo = Math.min(lo, c - 150); hi = Math.max(hi, c + 150); rows.forEach(r => drawRow(r)); }
+    }
+    hear(t, c, db);
+    flushDecoder(false, t);
+  }
+  // From readings to swaras.
+  // A swara is written when the voice holds steady (within 35 ¢) for MINRUN, near one of the swaras listened for.
+  // A swara is written again, even at the same pitch, when it is sung afresh: after a consonant or a breath
+  // (the voice stops for a moment), or when the voice dips and swells again, as on ri-ri or ga-ga in janta varisai.
+  const MINRUN = 0.03;
+  function hear(t, c, db){
+    if (c == null){
+      if (seg.lastVoiced >= 0 && t - seg.lastVoiced > 0.018 && !seg.gap){ seg.gap = true; }
+      if (t - seg.lastVoiced > 0.15) seg.emitted = null;
+      seg.run = null; seg.valley = null;
+      return;
+    }
+    // cues that the swara has been sung afresh
+    let artic = false;
+    if (seg.gap){ artic = true; seg.gap = false; }
+    seg.peak = Math.max(db, seg.peak - 0.08);
+    if (seg.valley == null){ if (db < seg.peak - 5) seg.valley = db; }
+    else { seg.valley = Math.min(seg.valley, db); if (db > seg.valley + 4){ artic = true; seg.valley = null; seg.peak = db; } }
+    if (artic) seg.articT = t;
+    seg.lastVoiced = t;
+
+    let run = seg.run;
+    if (run && !artic && Math.abs(c - run.mean) <= 35){ run.n++; run.sum += c; run.mean = run.sum / run.n; run.end = t; }
+    else run = seg.run = {start: t, end: t, n: 1, sum: c, mean: c, decided: false};
+
+    if (!run.decided && run.end - run.start >= MINRUN){
+      const p = place(run.mean);
+      if (Math.abs(p.off) <= (raga ? 80 : 50)){
+        run.decided = true;
+        const fresh = seg.articT != null && run.start - seg.articT < 0.1;
+        // a neighbour of the swara just written must be clearly closer to its own position (20 ¢ margin): no flicker at boundaries
+        const sticky = seg.emitted !== null && Math.abs(p.rank - seg.emitted) === 1 && Math.abs(run.mean - seg.emittedC) - Math.abs(p.off) < 20 && !fresh;
+        if (!sticky && (p.rank !== seg.emitted || fresh)){
+          const onset = fresh ? Math.min(run.start, seg.articT) : run.start;
+          seg.emitted = p.rank; seg.emittedC = p.center; seg.articT = null;
+          lastEvt = {t: onset, end: t, key: p.key, code: p.code};
+          events.push(lastEvt);
+          const r = rowFor(Math.floor((onset - T0) / cycleDur()), true);
+          if (r) drawRow(r);
+          $('liveSw').textContent = labelFor(p.key, p.code, plainNames());
+        } else if (lastEvt) lastEvt.end = t;
+      }
+    } else if (run.decided && lastEvt) lastEvt.end = t;
+    const p = place(c);
+    $('liveMeta').textContent = `${p.off >= 0 ? '+' : '−'}${Math.abs(p.off).toFixed(0)} ¢ from ${labelFor(p.key, p.code, plainNames())}`;
+  }
+  // decide every part of a count that has fully passed (with a little time for a swara to settle)
+  function flushDecoder(all, tNow){
+    if (!ctx || !T0) return;
+    const t = tNow ?? voiceTime(), sd = slotDur();
+    const last = all ? Math.floor((t - T0) / sd) : Math.floor((t - T0 - 0.12) / sd) - 1;
+    while (nextSlot <= last){ decideSlot(nextSlot); nextSlot++; }
+  }
+  function decideSlot(g){
+    const spc = slotsPerCycle(), idx = Math.floor(g / spc), s = g % spc, sd = slotDur();
+    const row = rowFor(idx, false);
+    if (!row) return;
+    const t0 = T0 + g * sd, t1 = t0 + sd;
+    const tol = Math.min(0.07, sd * 0.2);       // a swara begun a hair before the beat belongs to that beat
+    const here = events.filter(e => e.t + tol >= t0 && e.t + tol < t1);
+    let result;
+    if (here.length) result = {kind:'sw', evts: here.map(e => ({key: e.key, code: e.code, t: e.t, c: Math.floor(e.key / 12) * 1200 + swCents[((e.key % 12) + 12) % 12]}))};
+    else {
+      const held = events.some(e => e.t + tol < t0 && e.end >= t0 + sd * 0.5);
+      result = {kind: held ? 'hold' : 'rest'};
+    }
+    row.slots[s] = result;
+    if (s === spc - 1) closeRow(row);
+    if (rowByKey.has(row.key)) drawRow(row);
+    writeNotation(); crowdHint();
+  }
+  function closeRow(row){
+    if (row.slots.every(x => !x || x.kind === 'rest')){   // an āvartanam with nothing sung in it is dropped
+      row.els.forEach(e => e.remove()); rowByKey.delete(row.key); rows.splice(rows.indexOf(row), 1);
+      if (curRow === row) curRow = null;
+      relabel();
+    }
+  }
+  // if you keep singing more swaras than the grid has room for, suggest a finer grid
+  function crowdHint(){
+    const done = rows.flatMap(r => r.slots.filter(Boolean)).slice(-24);
+    const sung = done.filter(x => x.kind === 'sw');
+    const crowded = sung.filter(x => x.evts.length > 1).length;
+    const el = $('crowd');
+    if (state.speed < 4 && sung.length >= 6 && crowded / sung.length > 0.4){
+      el.textContent = `You are singing more than ${state.speed} swara${state.speed > 1 ? 's' : ''} in many counts, so they are written side by side. For a cleaner sheet, stop the tāḷam and choose ${state.speed === 1 ? 2 : 4} swaras per count.`;
+      el.hidden = false;
+    } else el.hidden = true;
+  }
+
+  // ---------- drawing ----------
+  const sheet = $('sheet');
+  function relabel(){
+    $('empty').style.display = rows.length ? 'none' : '';
+    let lastTake = null, n = 0;
+    rows.forEach(r => {
+      if (r.take !== lastTake){ n = 0; lastTake = r.take; }
+      n++;
+      const tk = r.els[0].querySelector('.take');
+      tk.style.display = r === rows.find(x => x.take === r.take) && rows.some(x => x.take !== r.take) ? '' : 'none';
+      r.els[0].querySelector('.n').textContent = n;
+    });
+  }
+  function mountRow(row){
+    const box = document.createElement('div'); box.className = 'avt';
+    box.innerHTML = `<div class="take">Take ${row.take}</div><div class="rl">Āvartanam <b class="n"></b> · ${row.speed} swara${row.speed > 1 ? 's' : ''} per count · ${Math.round(60 / row.cd)} BPM</div>`;
+    sheet.appendChild(box); row.els = [box]; row.canvases = [];
+    layoutRow(row); relabel();
+    sheet.scrollTop = sheet.scrollHeight;
+  }
+  // a narrow screen splits the āvartanam into two lines: the laghu, then the two drutams
+  function splitFor(row){ const w = sheet.clientWidth - 40; return w / (TALA.counts * row.speed) < 24; }
+  function layoutRow(row){
+    const box = row.els[0];
+    row.canvases.forEach(c => c.remove());
+    const parts = splitFor(row) ? [[0, 4], [4, 8]] : [[0, 8]];
+    row.canvases = parts.map(([c0, c1]) => {
+      const cv = document.createElement('canvas'); cv.dataset.c0 = c0; cv.dataset.c1 = c1;
+      cv.setAttribute('aria-label', `Pitch and swaras, counts ${c0 + 1} to ${c1}`);
+      box.appendChild(cv); return cv;
+    });
+    drawRow(row);
+  }
+  window.addEventListener('resize', () => rows.forEach(r => layoutRow(r)));
+
+  const BAND = 26, LET = 34, L = 36, R = 10;
+  function drawRow(row, tNow){ row.canvases.forEach(cv => drawSeg(cv, row, +cv.dataset.c0, +cv.dataset.c1, tNow)); }
+  function drawSeg(cv, row, c0, c1, tNow){
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (!W) return;
+    if (cv.width !== Math.round(W * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const gTop = BAND + 6, gBot = H - LET - 4;
+    const xc = k => L + (W - L - R) * (k - c0) / (c1 - c0);                 // k in counts
+    const y = c => gBot - (c - lo) / (hi - lo) * (gBot - gTop);
+    const nowCount = tNow != null && tNow >= row.start && tNow < row.start + row.cd * TALA.counts ? (tNow - row.start) / row.cd : null;
+
+    // tāḷam band
+    for (let k = c0; k < c1; k++){
+      const isL = TALA.anga[k] === 'L', col = isL ? '134,193,142' : '230,168,95';
+      const on = nowCount != null && Math.floor(nowCount) === k;
+      g.fillStyle = `rgba(${col},${on ? .42 : .13})`;
+      g.fillRect(xc(k) + 1, 2, xc(k + 1) - xc(k) - 2, BAND - 4);
+      g.fillStyle = on ? '#efe6d2' : `rgb(${col})`; g.font = '600 12px Mukta, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+      g.fillText(String(k + 1), xc(k) + 6, BAND / 2);
+      g.fillStyle = on ? '#efe6d2' : '#9d97a8'; g.font = '11px Mukta, sans-serif'; g.textAlign = 'right';
+      if (xc(k + 1) - xc(k) > 46) g.fillText(TALA.kriya[k], xc(k + 1) - 6, BAND / 2);
+    }
+    if (c0 === 0){ g.fillStyle = '#ec6670'; g.beginPath(); g.arc(xc(0) + 1, BAND / 2, 4, 0, 7); g.fill(); }
+
+    // swara lines
+    g.textBaseline = 'middle'; g.textAlign = 'left';
+    for (let oct = Math.floor(lo / 1200) - 1; oct <= Math.ceil(hi / 1200); oct++){
+      SWARAS.forEach((sw, i) => {
+        const c = oct * 1200 + swCents[i]; if (c < lo || c > hi) return;
+        const major = i === 0 || i === 7, inRaga = raga && raga.allowed.some(a => a.idx === i);
+        g.strokeStyle = major ? 'rgba(217,164,65,.42)' : inRaga ? 'rgba(239,230,210,.24)' : raga ? 'rgba(157,151,168,.045)' : 'rgba(157,151,168,.11)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(L, y(c)); g.lineTo(W - R, y(c)); g.stroke();
+        if (major){ g.fillStyle = '#d9a441'; g.font = '600 12px Mukta, sans-serif'; g.fillText(labelFor(oct * 12 + i, null, true), 10, y(c)); }
+      });
+    }
+    // slot, count and aṅga lines
+    for (let k = c0; k <= c1; k++){
+      for (let s = 1; s < row.speed && k < c1; s++){ g.strokeStyle = 'rgba(157,151,168,.10)'; g.beginPath(); g.moveTo(xc(k + s / row.speed), gTop); g.lineTo(xc(k + s / row.speed), H - 4); g.stroke(); }
+      const bar = TALA.bars.includes(k), end = k === TALA.counts, sam = k === 0;
+      g.strokeStyle = sam ? 'rgba(236,102,112,.75)' : bar || end ? 'rgba(239,230,210,.55)' : 'rgba(157,151,168,.22)';
+      g.lineWidth = bar || end || sam ? 1.6 : 1;
+      const x = Math.min(xc(k), W - R - (end ? 4 : 0));
+      g.beginPath(); g.moveTo(x, gTop); g.lineTo(x, H - 4); g.stroke();
+      if (end){ g.beginPath(); g.moveTo(x + 4, gTop); g.lineTo(x + 4, H - 4); g.stroke(); }
+    }
+    // your voice
+    const t0 = row.start + c0 * row.cd, t1 = row.start + c1 * row.cd;
+    g.strokeStyle = '#efe6d2'; g.lineWidth = 2.2; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath(); let pen = false, lastT = 0;
+    for (const f of row.frames){
+      if (f.t < t0 || f.t > t1){ pen = false; continue; }
+      if (f.c == null || f.t - lastT > 0.08){ pen = false; if (f.c == null) continue; }
+      const x = xc((f.t - row.start) / row.cd), yy = y(f.c);
+      pen ? g.lineTo(x, yy) : g.moveTo(x, yy); pen = true; lastT = f.t;
+    }
+    g.stroke();
+    // the swaras decided for each slot
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const sw = (W - L - R) / ((c1 - c0) * row.speed);
+    const fs = Math.max(12, Math.min(19, sw * 0.62));
+    for (let s = c0 * row.speed; s < c1 * row.speed; s++){
+      const r = row.slots[s]; if (!r) continue;
+      const x = xc((s + 0.5) / row.speed);
+      if (r.kind === 'sw'){
+        const txt = r.evts.map(e => labelFor(e.key, e.code, plainNames())).join('');
+        g.font = `${fs}px Marcellus, Georgia, serif`;
+        const wTxt = g.measureText(txt).width, f2 = wTxt > sw * 0.92 ? Math.max(9, fs * sw * 0.92 / wTxt) : fs;
+        g.font = `${f2}px Marcellus, Georgia, serif`; g.fillStyle = '#efe6d2';
+        g.fillText(txt, x, H - LET / 2 - 2);
+        // a soft mark on the swara's line, where each swara began
+        r.evts.forEach(e => { if (e.c >= lo && e.c <= hi && e.t >= t0 && e.t <= t1){ g.fillStyle = 'rgba(217,164,65,.9)'; g.beginPath(); g.arc(xc((e.t - row.start) / row.cd), y(e.c), 3.2, 0, 7); g.fill(); } });
+      } else if (r.kind === 'hold'){
+        g.fillStyle = '#9d97a8'; g.font = `${fs}px Marcellus, Georgia, serif`; g.fillText(',', x, H - LET / 2 - 4);
+      } else {
+        g.fillStyle = 'rgba(157,151,168,.45)'; g.font = '13px Mukta, sans-serif'; g.fillText('–', x, H - LET / 2 - 2);
+      }
+    }
+    // now
+    if (nowCount != null && nowCount >= c0 && nowCount <= c1){
+      const x = xc(nowCount);
+      g.strokeStyle = 'rgba(217,164,65,.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, BAND); g.lineTo(x, H - 4); g.stroke();
+    }
+  }
+  function frame(){
+    if (!lPlaying) return;
+    if (curRow) drawRow(curRow, voiceTime());
+    raf = requestAnimationFrame(frame);
+  }
+
+  // ---------- written notation ----------
+  function writeNotation(){
+    const plain = plainNames();
+    let out = [], lastTake = null;
+    rows.forEach(r => {
+      if (lastTake !== null && r.take !== lastTake) out.push('');
+      lastTake = r.take;
+      let line = '';
+      for (let k = 0; k < TALA.counts; k++){
+        let cnt = '';
+        for (let s = 0; s < r.speed; s++){
+          const x = r.slots[k * r.speed + s];
+          cnt += !x ? '' : x.kind === 'sw' ? x.evts.map(e => labelFor(e.key, e.code, plain)).join('') : x.kind === 'hold' ? ',' : '-';
+          if (!plain && r.speed > 1 && s < r.speed - 1 && x) cnt += '';
+        }
+        if (!cnt) break;
+        line += cnt;
+        if (k === TALA.counts - 1) line += ' ||';
+        else if (TALA.bars.includes(k + 1)) line += ' | ';
+        else line += ' ';
+      }
+      out.push(line.trimEnd());
+    });
+    $('nota').value = out.join('\n');
+  }
+
+  // ---------- rāgas (Shruti's catalogue, unchanged) ----------
+  // ---------- Rāga data ----------
+  // All 72 mēḷakartas are generated from their numbers; janya rāgas list ārōhaṇam | avarōhaṇam.
+  // Occasional anya swaras (used only in some phrases) are left out; type a scale to add them.
+  const MELA_NAMES = ['Kanakāṅgi','Ratnāṅgi','Gānamūrti','Vanaspati','Mānavati','Tānarūpi','Sēnāpati','Hanumatōḍi','Dhēnuka','Nāṭakapriya','Kōkilapriya','Rūpavati','Gāyakapriya','Vakuḷābharaṇam','Māyāmāḷavagauḷa','Chakravākam','Sūryakāntam','Hāṭakāmbari','Jhaṅkāradhvani','Naṭabhairavi','Kīravāṇi','Kharaharapriya','Gaurīmanōhari','Varuṇapriya','Māraraṅjani','Chārukēśi','Sarasāṅgi','Harikāmbhōji','Dhīraśaṅkarābharaṇam','Nāganandini','Yāgapriya','Rāgavardhini','Gāṅgēyabhūṣaṇi','Vāgadhīśvari','Śūlini','Chalanāṭa','Sālagam','Jalārṇavam','Jhālavarāḷi','Navanītam','Pāvani','Raghupriya','Gavāmbhōdhi','Bhavapriya','Śubhapantuvarāḷi','Ṣaḍvidhamārgiṇi','Suvarṇāṅgi','Divyamaṇi','Dhavaḷāmbari','Nāmanārāyaṇi','Kāmavardhini','Rāmapriya','Gamanaśrama','Viśvambhari','Śyāmaḷāṅgi','Ṣaṇmukhapriya','Simhēndramadhyamam','Hēmavati','Dharmavati','Nītimati','Kāntāmaṇi','Riṣabhapriya','Latāṅgi','Vāchaspati','Mēchakaḷyāṇi','Chitrāmbari','Sucharitra','Jyōtisvarūpiṇi','Dhātuvardhani','Nāsikābhūṣaṇi','Kōsalam','Rasikapriya'];
+  const MELA_ALIAS = {8:['Tōḍi','Thodi'],15:['Mayamalavagowla'],20:['Bhairavi scale'],22:[],28:[],29:['Śaṅkarābharaṇam','Sankarabharanam'],36:['Nāṭa scale'],39:[],45:['Śubhapantuvarāḷi'],51:['Pantuvarāḷi','Pantuvarali'],56:[],65:['Kalyāṇi','Kalyani'],64:[]};
+  const RG = [['R1','G1'],['R1','G2'],['R1','G3'],['R2','G2'],['R2','G3'],['R3','G3']];
+  const DN = [['D1','N1'],['D1','N2'],['D1','N3'],['D2','N2'],['D2','N3'],['D3','N3']];
+  function melaScale(n){
+    const i = (n - 1) % 36, m = n <= 36 ? 'M1' : 'M2', rg = RG[Math.floor(i / 6)], dn = DN[i % 6];
+    return ['S', rg[0], rg[1], m, 'P', dn[0], dn[1]];
+  }
+  const JANYA = [
+    // name, parent mēḷa, ārōhaṇam, avarōhaṇam, [aliases]
+    // Scales checked against Rāga Surabhi (ragasurabhi.com) as the reference, where it lists the rāga; Sālaga Bhairavi, Jōnpuri and Bindumālini are not on that site.
+    ['Mōhanam',28,'S R2 G3 P D2 S','S D2 P G3 R2 S',['Mohana','Mohanam']],
+    ['Hamsadhvani',29,'S R2 G3 P N3 S','S N3 P G3 R2 S',['Hamsadwani']],
+    ['Hindōḷam',20,'S G2 M1 D1 N2 S','S N2 D1 M1 G2 S',['Malkauns','Hindolam']],
+    ['Madhyamāvati',22,'S R2 M1 P N2 S','S N2 P M1 R2 S',['Madhyamavati']],
+    ['Śuddha Dhanyāsi',22,'S G2 M1 P N2 S','S N2 P M1 G2 S',['Udayaravichandrika','Suddha Dhanyasi']],
+    ['Ābhōgi',22,'S R2 G2 M1 D2 S','S D2 M1 G2 R2 S',['Abhogi']],
+    ['Śrīrañjani',22,'S R2 G2 M1 D2 N2 S','S N2 D2 M1 G2 R2 S',['Sriranjani']],
+    ['Śrī',22,'S R2 M1 P N2 S','S N2 P D2 N2 P M1 R2 G2 R2 S',['Sri','Shree','Shri Ragam']],
+    ['Rītigauḷa',22,'S G2 R2 G2 M1 N2 N2 S','S N2 D2 M1 G2 M1 P M1 G2 R2 S',['Reethigowlai']],
+    ['Kāpi',22,'S R2 M1 P N3 S','S N2 D2 N2 P M1 G2 R2 S',['Kapi']],
+    ['Bāgēśrī',22,'S G2 M1 D2 N2 S','S N2 D2 M1 P G2 M1 R2 S',['Bageshri']],
+    ['Darbār',22,'S R2 M1 P D2 N2 S','S N2 S D2 P M1 R2 G2 G2 R2 S',['Durbar','Darbar']],
+    ['Nāyaki',22,'S R2 M1 P D2 N2 D2 P S','S N2 S P D2 N2 D2 P M1 R2 G2 R2 S',['Nayaki']],
+    ['Mukhāri',22,'S R2 M1 P N2 D2 S','S N2 D1 P M1 G2 R2 S',['Mukhari']],
+    ['Huseni',22,'S R2 G2 M1 P N2 D2 N2 S','S N2 D1 P M1 G2 R2 S'],
+    ['Ānandabhairavi',20,'S G2 R2 G2 M1 P D2 P S','S N2 D2 P M1 G2 R2 S',['Ananda Bhairavi']],
+    ['Kānaḍa',22,'S R2 P G2 M1 D2 N2 S','S N2 P M1 G2 M1 R2 S',['Kanada']],
+    ['Śivarañjani',22,'S R2 G2 P D2 S','S D2 P G2 R2 S',['Sivaranjani']],
+    ['Ābhēri',22,'S G2 M1 P N2 S','S N2 D2 P M1 G2 R2 S',['Bhimpalas','Abheri']],
+    ['Brindāvana Sāraṅga',22,'S R2 M1 P N3 S','S N2 P M1 R2 G2 S',['Brindavani','Brindavana Saranga']],
+    ['Sālaga Bhairavi',22,'S R2 M1 P D2 S','S N2 D2 P M1 G2 R2 S'],
+    ['Maṇiraṅgu',22,'S R2 M1 P N2 S','S N2 P M1 G2 R2 S',['Manirangu']],
+    ['Dēvamanōhari',22,'S R2 M1 P D2 N2 S','S N2 D2 N2 P M1 R2 S',['Deva Manohari']],
+    ['Bilahari',29,'S R2 G3 P D2 S','S N3 D2 P M1 G3 R2 S'],
+    ['Dēvagāndhāri',29,'S R2 M1 P D2 S','S N3 D2 N2 D2 P M1 G3 R2 S',['Devagandhari']],
+    ['Kēdāram',29,'S M1 G3 M1 P N3 S','S N3 P M1 G3 R2 S',['Kedaram']],
+    ['Bēgaḍa',29,'S G3 R2 G3 M1 P D2 P S','S N3 D2 P M1 G3 R2 S',['Begada']],
+    ['Aṭāṇa',29,'S R2 M1 P N3 S','S N3 S D2 P M1 R2 G3 R2 S',['Athana','Atana']],
+    ['Ārabhi',29,'S R2 M1 P D2 S','S N3 D2 P M1 G3 R2 S',['Arabhi']],
+    ['Śuddha Sāvēri',29,'S R2 M1 P D2 S','S D2 P M1 R2 S',['Suddha Saveri']],
+    ['Kadanakutūhalam',29,'S R2 M1 D2 N3 G3 P S','S N3 D2 P M1 G3 R2 S',['Kadanakuthoohalam']],
+    ['Kurañji',29,'S N3 S R2 G3 M1 P D2','D2 P M1 G3 R2 S N3 S',['Kurinji']],
+    ['Nīlāmbari',29,'S G3 M1 P N3 S','S N3 P D2 N2 P M1 G3 R2 M1 G3 S',['Neelambari']],
+    ['Nalinakānti',27,'S G3 R2 M1 P N3 S','S N3 P M1 G3 R2 S',['Nalinakanthi']],
+    ['Behāg',29,'S G3 M1 P N3 D2 N3 S','S N3 D2 P M2 G3 M1 G3 R2 S',['Behag']],
+    ['Kāmbhōji',28,'S R2 G3 M1 P D2 S','S N2 D2 P M1 G3 R2 S',['Kambhoji','Kamboji']],
+    ['Khamās',28,'S M1 G3 M1 P D2 N2 S','S N2 D2 P M1 G3 R2 S',['Kamas','Khamas']],
+    ['Kēdāragauḷa',28,'S R2 M1 P N2 S','S N2 D2 P M1 G3 R2 S',['Kedara Gowlai']],
+    ['Nāṭakurañji',28,'S R2 G3 M1 N2 D2 N2 P D2 N2 S','S N2 D2 M1 G3 M1 P G3 R2 S',['Nattai Kurinji']],
+    ['Sahāna',28,'S R2 G3 M1 P M1 D2 N2 S','S N2 D2 P M1 G3 M1 R2 G3 R2 S',['Sahana']],
+    ['Yadukulakāmbhōji',28,'S R2 M1 P D2 S','S N2 D2 P M1 G3 R2 S',['Yadukula Kambhoji']],
+    ['Surūṭṭi',28,'S R2 M1 P N2 D2 N2 S','S N2 D2 P M1 G3 P M1 R2 S',['Surutti']],
+    ['Dvijāvanti',28,'S R2 G3 M1 P D2 S','S N2 D2 P M1 G3 M1 R2 G2 R2 S',['Jaijaivanti','Dwijavanti']],
+    ['Kuntaḷavarāḷi',28,'S M1 P D2 N2 D2 S','S N2 D2 P M1 S',['Kuntalavarali']],
+    ['Vaḷaji',16,'S G3 P D2 N2 S','S N2 D2 P G3 S',['Valaji']],
+    ['Nāgasvarāvaḷi',28,'S G3 M1 P D2 S','S D2 P M1 G3 S',['Nagaswarali']],
+    ['Sāma',28,'S R2 M1 P D2 S','S D2 P M1 G3 R2 S',['Sama']],
+    ['Bahudāri',28,'S G3 M1 P D2 N2 S','S N2 P M1 G3 S',['Bahudari']],
+    ['Dēś',28,'S R2 M1 P N3 S','S N2 D2 P M1 G3 R2 S',['Desh','Des']],
+    ['Tilaṅg',28,'S G3 M1 P N3 S','S N2 P M1 G3 S',['Tilang','Thilang']],
+    ['Mōhana Kaḷyāṇi',65,'S R2 G3 P D2 S','S N3 D2 P M2 G3 R2 S',['Mohana Kalyani']],
+    ['Hamīr Kaḷyāṇi',65,'S P M2 P D2 N3 S','S N3 D2 P M2 M1 G3 P M1 R2 S',['Hamir Kalyani']],
+    ['Yamunā Kaḷyāṇi',65,'S R2 G3 P M2 P D2 S','S D2 P M2 P G3 M1 R2 S',['Yamuna Kalyani']],
+    ['Sāraṅga',65,'S P M2 P D2 N3 S','S D2 P M2 R2 G3 M1 R2 S',['Saranga']],
+    ['Sunādavinōdini',65,'S G3 M2 D2 N3 S','S N3 D2 M2 G3 S',['Sunadavinodini']],
+    ['Amṛtavarṣiṇi',66,'S G3 M2 P N3 S','S N3 P M2 G3 S',['Amritavarshini','Amrithavarshini']],
+    ['Saraswati',64,'S R2 M2 P D2 S','S N2 D2 P M2 R2 S',['Saraswathi']],
+    ['Hamsanādam',60,'S R2 M2 P N3 S','S N3 P M2 R2 S',['Hamsanadam']],
+    ['Rañjani',59,'S R2 G2 M2 D2 S','S N3 D2 M2 G2 S R2 G2 S',['Ranjani']],
+    ['Pūrvikaḷyāṇi',53,'S R1 G3 M2 P D2 P S','S N3 D2 P M2 G3 R1 S',['Poorvikalyani']],
+    ['Hamsānandi',53,'S R1 G3 M2 D2 N3 S','S N3 D2 M2 G3 R1 S',['Sohini','Hamsanandi']],
+    ['Varāḷi',39,'S G1 R1 G1 M2 P D1 N3 S','S N3 D1 P M2 G1 R1 S',['Varali']],
+    ['Nāṭa',36,'S R3 G3 M1 P D3 N3 S','S N3 P M1 G3 M1 R3 S',['Nattai','Nata']],
+    ['Gambhīranāṭa',36,'S G3 M1 P N3 S','S N3 P M1 G3 S',['Gambhiranattai','Gambheera Nattai']],
+    ['Kalyāṇa Vasantam',21,'S G2 M1 D1 N3 S','S N3 D1 P M1 G2 R2 S',['Kalyana Vasantham']],
+    ['Bhairavi',20,'S G2 R2 G2 M1 P D2 N2 S','S N2 D1 P M1 G2 R2 S'],
+    ['Jōnpuri',20,'S R2 M1 P D1 N2 S','S N2 D1 P M1 G2 R2 S',['Jaunpuri']],
+    ['Sāramati',20,'S R2 G2 M1 P D1 N2 S','S N2 D1 M1 G2 S',['Saramati']],
+    ['Āhiri',14,'S R1 S G3 M1 P D1 N2 S','S N2 D1 P M1 G3 R1 S',['Ahiri']],
+    ['Sāvēri',15,'S R1 M1 P D1 S','S N3 D1 P M1 G3 R1 S',['Saveri']],
+    ['Malahari',15,'S R1 M1 P D1 S','S D1 P M1 G3 R1 S'],
+    ['Bauḷi',15,'S R1 G3 P D1 S','S N3 D1 P G3 R1 S',['Bowli']],
+    ['Gauḷa',15,'S R1 M1 P N3 S','S N3 P M1 G3 M1 R1 G3 M1 R1 S',['Gowla','Gowlai']],
+    ['Nādanāmakriya',15,'S R1 G3 M1 P D1 N3','N3 D1 P M1 G3 R1 S N3',['Nadanamakriya']],
+    ['Rēvagupti',15,'S R1 G3 P D1 S','S D1 P G3 R1 S',['Revagupti']],
+    ['Lalitā',15,'S R1 G3 M1 D1 N3 S','S N3 D1 M1 G3 R1 S',['Lalitha']],
+    ['Jaganmōhini',15,'S G3 M1 P N3 S','S N3 P M1 G3 R1 S',['Jaganmohini']],
+    ['Vasanta',17,'S M1 G3 M1 D2 N3 S','S N3 D2 M1 G3 R1 S',['Vasantha']],
+    ['Saurāṣṭram',17,'S R1 G3 M1 P M1 D2 N3 S','S N3 D2 N2 D2 P M1 G3 R1 S',['Sowrashtram']],
+    ['Bindumālini',16,'S G3 R1 G3 M1 P N2 S','S N2 S P M1 G3 R1 S'],
+    ['Malayamārutam',16,'S R1 G3 P D2 N2 S','S N2 D2 P G3 R1 S',['Malayamarutham']],
+    ['Dhanyāsi',8,'S G2 M1 P N2 S','S N2 D1 P M1 G2 R1 S',['Dhanyasi']],
+    ['Bhūpāḷam',8,'S R1 G2 P D1 S','S D1 P G2 R1 S',['Bhoopalam']],
+    ['Punnāgavarāḷi',8,'N2 S R1 G2 M1 P D1 N2','N2 D1 P M1 G2 R1 S N2',['Punnagavarali']],
+    ['Sindhubhairavi',8,'S R1 G2 M1 P D1 N2 S','S N2 D1 P M1 G2 R1 S',['Sindhu Bhairavi']],
+    ['Rēvati',2,'S R1 M1 P N2 S','S N2 P M1 R1 S',['Revati']],
+    ['Āndōḷika',22,'S R2 M1 P N2 S','S N2 D2 M1 R2 S',['Andolika']],
+    ['Asāvēri',8,'S R1 M1 P D1 S','S N2 S P D1 P M1 G2 R1 S',['Asaveri']],
+    ['Chandrajyōti',41,'S R1 G1 M2 P D2 S','S D2 P M2 G1 R1 S',['Chandrajyoti']],
+    ['Chandrakauns',21,'S G2 M1 D1 N3 S','S N3 D1 M1 G2 S'],
+    ['Darbāri Kānaḍa',20,'S R2 G2 M1 P D1 N2 S','S D1 N2 P M1 P G2 M1 R2 S',['Darbari Kanada']],
+    ['Janarañjani',29,'S R2 G3 M1 P D2 P N3 S','S D2 P M1 R2 S',['Janaranjani']],
+    ['Jayantaśrī',20,'S G2 M1 D1 N2 S','S N2 D1 M1 P M1 G2 S',['Jayanthashri']],
+    ['Kalāvati',16,'S R1 M1 P D2 S','S D2 P M1 G3 S R1 D2 S',['Kalavati']],
+    ['Kamalamanōhari',27,'S G3 M1 P N3 S','S N3 D1 P M1 G3 S',['Kamala Manohari']],
+    ['Kannaḍa',29,'S G3 M1 P M1 D2 N3 S','S D2 P M1 G3 M1 R2 S',['Kannada']],
+    ['Kannaḍagauḷa',22,'S R2 G2 M1 P N2 S','S N2 D2 P M1 G2 S',['Kannada Gowlai']],
+    ['Karṇarañjani',22,'S R2 G2 M1 G2 P D2 S','S N2 D2 P M1 G2 R2 S',['Karna Ranjani']],
+    ['Māṇḍ',29,'S G3 M1 D2 N3 S','S N3 D2 P M1 G3 R2 S',['Maand']],
+    ['Madhuvanti',59,'S G2 M2 P N3 S','S N3 D2 P M2 G2 R2 S'],
+    ['Mandāri',51,'S R1 G3 M2 P N3 S','S N3 P M2 G3 R1 S',['Mandari']],
+    ['Navarasa Kānaḍa',28,'S G3 M1 P S','S N2 D2 M1 G3 R2 S',['Navarasa Kanada']],
+    ['Pūrṇachandrika',29,'S R2 G3 M1 P D2 P S','S N3 P M1 R2 G3 M1 R2 S',['Poornachandrika']],
+    ['Ratipatipriya',22,'S R2 G2 P N2 S','S N2 P G2 R2 S',['Rathipathipriya']],
+    ['Sumanēśarañjani',56,'S G2 M2 P N2 S','S N2 P M2 G2 S',['Sumanesaranjani']],
+    ['Sūrya',14,'S G3 M1 D1 N2 S','S N2 D1 M1 G3 S',['Surya']],
+    ['Varamu',22,'S G2 M1 D2 N2 S','S N2 D2 M1 G2 S'],
+    ['Vasanti',27,'S R2 G3 P D1 S','S D1 P G3 R2 S',['Vasanthi']],
+    ['Vijayanāgari',59,'S R2 G2 M2 P D2 S','S D2 P M2 G2 R2 S',['Vijayanagari']],
+  ];
+  const CODE_IDX = {S:0,R1:1,R2:2,R3:3,G1:2,G2:3,G3:4,M1:5,M2:6,P:7,D1:8,D2:9,D3:10,N1:9,N2:10,N3:11};
+  const RAGAS = [];
+  // the names musicians use for some mēḷakartas, with the formal name kept as a search alias
+  const MELA_COMMON = {8:'Tōḍi', 29:'Śaṅkarābharaṇam', 65:'Kalyāṇi', 51:'Pantuvarāḷi'};
+  MELA_NAMES.forEach((formal, i) => {
+    const n = i + 1, sc = melaScale(n), aro = [...sc, 'S'].join(' '), ava = ['S', ...sc.slice(1).reverse(), 'S'].join(' ');
+    const name = MELA_COMMON[n] || formal;
+    RAGAS.push({name, aliases: [...(MELA_ALIAS[n] || []), formal], note: `Mēḷakarta ${n}${MELA_COMMON[n] ? ' · ' + formal : ''}`, aro, ava});
+  });
+  JANYA.forEach(([name, mel, aro, ava, al]) => RAGAS.push({name, aliases: al || [], note: `Janya of ${MELA_NAMES[mel - 1]} (${mel})`, aro, ava}));
+  RAGAS.forEach(r => { r.keys = [r.name, ...r.aliases].map(norm); });
+  function norm(s){
+    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+      .replace(/ow/g, 'au').replace(/sh/g, 's').replace(/([kgcjtdpb])h/g, '$1')
+      .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/w/g, 'v').replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
+  }
+  function lev(a, b){
+    const m = a.length, n = b.length, d = Array.from({length: m + 1}, (_, i) => [i]);
+    for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+  function searchRagas(q){
+    const k = norm(q); if (!k) return [];
+    const scored = [];
+    RAGAS.forEach(r => {
+      let best = 9;
+      r.keys.forEach(key => {
+        if (key === k) best = Math.min(best, 0);
+        else if (key.startsWith(k)) best = Math.min(best, 1);
+        else if (key.includes(k)) best = Math.min(best, 2);
+        else if (k.length >= 4){ const dd = lev(k, key.slice(0, k.length)); if (dd <= (k.length > 7 ? 2 : 1)) best = Math.min(best, 3 + dd); }
+      });
+      if (best < 9) scored.push([best, r]);
+    });
+    return scored.sort((a, b) => a[0] - b[0] || a[1].name.length - b[1].name.length).slice(0, 8).map(x => x[1]);
+  }
+  function parseScale(txt){
+    const toks = txt.replace(/[₀-₉]/g, c => '0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]).toUpperCase().split(/[\s,]+/).filter(Boolean);
+    if (!toks.length) return null;
+    const codes = [];
+    for (const t of toks){ if (!(t in CODE_IDX)) return null; codes.push(t); }
+    return codes;
+  }
+
+
+  let raga = null;
+  // the last S of an ārōhaṇam, or the first of an avarōhaṇam, is tāra Sa
+  const fmtScale = (str, up) => { const a = str.split(' '); return a.map((c, i) => {
+    const top = c === 'S' && ((up && i === a.length - 1 && i > 0) || (!up && i === 0 && a.length > 1 && a[a.length - 1] === 'S'));
+    return c[0] + (top ? '\u0307' : '') + subOf(c); }).join(' '); };
+  const customRaga = sc => ({name: 'Use this scale', custom: true, note: 'Your own scale', aro: sc.join(' '), ava: [...sc].reverse().join(' ')});
+  function setRaga(r){
+    if (!r){ raga = null; state.raga = ''; }
+    else {
+      const codes = [...new Set([...r.aro.split(' '), ...r.ava.split(' ')])];
+      const byIdx = new Map(); codes.forEach(c => { if (!byIdx.has(CODE_IDX[c])) byIdx.set(CODE_IDX[c], c); });
+      const allowed = [...byIdx.entries()].sort((a, b) => a[0] - b[0]).map(([idx, code]) => ({idx, code}));
+      raga = {...r, allowed}; state.raga = r.custom ? r.aro : r.name;
+    }
+    save(); showRaga(); seg.emitted = null; seg.run = null;
+    $('variantsRow').hidden = !raga;
+    rows.forEach(r => drawRow(r)); writeNotation();
+  }
+  function showRaga(){
+    const info = $('ragaInfo');
+    if (!raga){ info.innerHTML = 'No rāga chosen: all 12 positions are listened for, and shared ones take their first name (G₂ is written R₃).'; $('ragaIn').value = ''; return; }
+    $('ragaIn').value = raga.custom ? raga.aro : raga.name;
+    info.innerHTML = `<b>${raga.custom ? 'Your scale' : raga.name}</b>${raga.note}<br>${fmtScale(raga.aro, true)} &nbsp;·&nbsp; ${fmtScale(raga.ava, false)}`;
+  }
+  let suggIdx = 0, suggList = [];
+  function openSugg(){
+    const q = $('ragaIn').value.trim(), box = $('sugg');
+    const sc = parseScale(q);
+    suggList = sc ? [customRaga(sc)] : searchRagas(q);
+    suggIdx = 0;
+    if (!q || !suggList.length){
+      box.innerHTML = q ? '<button disabled><span class="mt" style="margin:0">Not in the list. Try another spelling, or type its scale, e.g. S R2 G3 P D2</span></button>' : '';
+      box.classList.toggle('open', !!q); $('ragaIn').setAttribute('aria-expanded', String(!!q)); return;
+    }
+    box.innerHTML = suggList.map((r, i) => `<button role="option" aria-selected="${i === 0}" data-i="${i}"><span class="nm">${r.name}</span><span class="mt">${r.note}</span><span class="sc">${fmtScale(r.aro, true)} &nbsp;·&nbsp; ${fmtScale(r.ava, false)}</span></button>`).join('');
+    box.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('mousedown', e => { e.preventDefault(); pick(+b.dataset.i); }));
+    box.classList.add('open'); $('ragaIn').setAttribute('aria-expanded', 'true');
+  }
+  function closeSugg(){ $('sugg').classList.remove('open'); $('ragaIn').setAttribute('aria-expanded', 'false'); }
+  function pick(i){ const r = suggList[i]; if (r){ setRaga(r); closeSugg(); $('ragaIn').blur(); } }
+  $('ragaIn').addEventListener('input', openSugg);
+  $('ragaIn').addEventListener('focus', () => { if ($('ragaIn').value) $('ragaIn').select(); });
+  $('ragaIn').addEventListener('blur', () => setTimeout(() => { closeSugg(); showRaga(); }, 150));
+  $('ragaIn').addEventListener('keydown', e => {
+    const btns = $('sugg').querySelectorAll('button[data-i]');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault(); if (!btns.length) return;
+      suggIdx = (suggIdx + (e.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length;
+      btns.forEach((b, i) => b.setAttribute('aria-selected', String(i === suggIdx)));
+    } else if (e.key === 'Enter'){ e.preventDefault(); pick(suggIdx); }
+    else if (e.key === 'Escape'){ closeSugg(); $('ragaIn').blur(); }
+  });
+  $('ragaClear').addEventListener('click', () => setRaga(null));
+
+  // ---------- controls ----------
+  const ks = $('kattai');
+  KATTAI.forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = `${x.low ? 'Low ' : ''}${x.k} kaṭṭai · ${x.note}`; ks.appendChild(o); });
+  function render(){
+    ks.value = state.kattai;
+    document.querySelectorAll('#tuning button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === state.tuning));
+    document.querySelectorAll('#speed button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === state.speed));
+    $('tVol').value = state.tVol; $('tVolOut').textContent = Math.round(state.tVol * 100) + '%';
+    $('lVol').value = state.lVol; $('lVolOut').textContent = Math.round(state.lVol * 100) + '%';
+    $('bpm').value = state.bpm; $('bpmOut').textContent = state.bpm;
+    $('offset').value = state.offset; $('offsetOut').textContent = (state.offset > 0 ? '+' : '') + state.offset + ' ms';
+    $('variants').checked = state.variants;
+  }
+  ks.addEventListener('change', () => { state.kattai = ks.value; save(); if (ctx) rebuild(); rows.forEach(r => drawRow(r)); });
+  document.querySelectorAll('#tuning button').forEach(b => b.addEventListener('click', () => { state.tuning = b.dataset.t; render(); save(); if (ctx) rebuild(); }));
+  document.querySelectorAll('#speed button').forEach(b => b.addEventListener('click', () => { if (lPlaying) return; state.speed = +b.dataset.s; render(); save(); }));
+  $('tVol').addEventListener('input', e => { state.tVol = +e.target.value; render(); save(); if (master) master.gain.setTargetAtTime(state.tVol, ctx.currentTime, 0.05); });
+  $('lVol').addEventListener('input', e => { state.lVol = +e.target.value; render(); save(); if (talaBus) talaBus.gain.setTargetAtTime(state.lVol * 0.9, ctx.currentTime, 0.05); });
+  $('bpm').addEventListener('input', e => { state.bpm = +e.target.value; render(); save(); });
+  $('offset').addEventListener('input', e => { state.offset = +e.target.value; render(); save(); });
+  $('calib').addEventListener('click', startCalib);
+  $('variants').addEventListener('change', e => { state.variants = e.target.checked; save(); rows.forEach(r => drawRow(r)); writeNotation(); });
+  $('tPlay').addEventListener('click', () => tPlaying ? tStop() : tStart());
+  $('lPlay').addEventListener('click', () => lPlaying ? lStop() : lStart());
+  $('sing').addEventListener('click', () => micStream ? stopMic() : startMic());
+  $('clear').addEventListener('click', () => {
+    rows.forEach(r => r.els.forEach(e => e.remove())); rows.length = 0; rowByKey.clear(); curRow = null;
+    lo = -550; hi = 1300; $('nota').value = ''; relabel();
+    if (lPlaying) take++;   // keep the beat going; what you sing next starts a fresh sheet
+  });
+  $('copy').addEventListener('click', async () => {
+    const b = $('copy');
+    try { await navigator.clipboard.writeText($('nota').value); b.textContent = 'Copied'; }
+    catch (e) { $('nota').select(); b.textContent = 'Press ⌘C / Ctrl+C'; }
+    setTimeout(() => b.textContent = 'Copy', 1600);
+  });
+  document.addEventListener('keydown', e => {
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON'){ e.preventDefault(); micStream ? stopMic() : startMic(); }
+  });
+  render();
+  { let r0 = null; if (state.raga){ const sc = parseScale(state.raga); r0 = sc ? customRaga(sc) : RAGAS.find(x => x.name === state.raga); } setRaga(r0 || null); }
+
+  function feed(samples, sr, startT){
+    detReset(sr);
+    for (let i = 0; i < samples.length; i += 512) analyse(samples.subarray(i, i + 512), startT + i / sr);
+    addFrame(startT + samples.length / sr + 5, null, -100);
+  }
+  // for testing: feed frames without a microphone
+  window.__singscribe = {startCalib, get calib(){ return calib; }, feed, setRaga, RAGAS, get rowsAbs(){ return rows.map(r => ({idx: r.idx, slots: r.slots})); }, addFrame, voiceTime, lStart, lStop, get T0(){ return T0; }, get ctx(){ return ctx; }, state, rows};
+})();
+</script>
+</body>
+</html>
