@@ -1,7 +1,9 @@
 <!DOCTYPE html>
+<!-- © 2026 Lakshmi Ganesan. All rights reserved. First developed 12 November 2026. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="copyright" content="© 2026 Lakshmi Ganesan. All rights reserved.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Shruti: an interactive tambura and swarasthāna explorer for Carnatic music.">
 <meta name="author" content="Lakshmi Ganesan">
@@ -262,9 +264,66 @@ footer .fine{font-size:12px;opacity:.75}
   .bands{font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){ .key,.play{transition:none} }
+
+/* ── LIGHT THEME (toner-friendly; also used for printing) ── */
+html.light{--night:#f6f1e5; --panel:#fffcf5; --line:#e2dac8; --ivory:#2b2418; --muted:#6e6656;
+  --brass:#9a6812; --brass-dim:rgba(154,104,18,.15); --key-white:#fffdf8; --key-black:#3a3f55; color-scheme:light}
+html.light body{background-image:radial-gradient(ellipse 80% 50% at 50% 0%, rgba(154,104,18,.08), transparent 70%)}
+html.light #strings{background:linear-gradient(180deg,#fbf7ee,#f6f1e5)}
+html.light .play, html.light .mic[aria-pressed="true"], html.light .key[aria-pressed="true"].w, html.light .key[aria-pressed="true"].b{color:#fffaf0}
+html.light .play[aria-pressed="true"]{color:var(--brass)}
+html.light .key.w{background:#f3ecdc;border:1px solid #d6ccb6;border-top:none}
+html.light .key[aria-pressed="true"].w{background:var(--brass)}
+html.light .key.b{color:#f3ecdc}
+html.light .sw .alt{color:#7a7262}
+html.light .sw .dot{background:#b8b0a0}
+html.light .sw.live-on .dot{box-shadow:0 0 0 6px rgba(43,36,24,.12)}
+html.light .result, html.light #ragaIn, html.light #nota, html.light .cand, html.light .rd-import textarea{background:#fffdf8}
+html.light #ragaIn::placeholder, html.light #nota::placeholder{color:#a09888}
+html.light .sugg{background:#fffcf5;box-shadow:0 12px 30px rgba(60,40,10,.15)}
+html.light .sugg button{border-top-color:rgba(226,218,200,.8)}
+html.light .infocard{background:#fffcf5;box-shadow:0 14px 32px rgba(60,40,10,.15)}
+html.light .hist div, html.light .rd-hist div{background:rgba(110,102,86,.25)}
+
+/* ── PAGE CONTROLS · shared across Lakshmi Ganesan's apps (top left; top right is kept free) ── */
+:root{--lg-bg:var(--night);--lg-card:var(--panel);--lg-ink:var(--ivory);--lg-text:var(--ivory);--lg-muted:var(--muted);--lg-accent:var(--brass);--lg-ring:var(--line);--lg-serif:var(--display)}
+body{padding-top:64px}
+.lg-ctl{position:fixed;top:16px;left:20px;z-index:1000;display:flex;gap:8px}
+.lg-ctl button{width:38px;height:38px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:var(--lg-accent);background:var(--lg-bg);border:1px solid var(--lg-ring);box-shadow:0 2px 14px rgba(0,0,0,.35);transition:border-color .2s,transform .2s}
+.lg-ctl button:hover{border-color:var(--lg-accent);transform:translateY(-1px)}
+.lg-ctl button:focus-visible{outline:2px solid var(--lg-accent);outline-offset:2px}
+.lg-ctl svg{width:18px;height:18px}
+.lg-moon{display:none} html.light .lg-sun{display:none} html.light .lg-moon{display:block}
+html.light .lg-ctl button{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+@media (max-width:760px){body{padding-top:0} .lg-ctl{position:static;padding:12px 16px 4px} .lg-ctl button{box-shadow:none}}
+@media print{.lg-ctl{display:none!important} body{padding-top:0}}
+/* About card: the Melakarta structure, in this app's own type and colours */
+.lg-ov{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,20,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+html.light .lg-ov{background:rgba(40,30,10,.25)}
+.lg-ov.on{display:flex}
+.lg-card{position:relative;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;padding:22px 28px 18px;border-radius:14px;background:var(--lg-card);border:1px solid var(--lg-ring);box-shadow:0 18px 50px rgba(0,0,0,.45);color:var(--lg-text)}
+.lg-x{position:absolute;top:16px;right:18px;font-size:.72rem;letter-spacing:.08em;color:var(--lg-muted);background:none;border:1px solid var(--lg-ring);border-radius:20px;padding:3px 10px;cursor:pointer}
+.lg-x:hover{color:var(--lg-ink);border-color:var(--lg-ink)}
+.lg-k{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--lg-muted);font-weight:600}
+.lg-card h3{font-family:var(--lg-serif);font-weight:500;font-size:1.8rem;line-height:1.1;color:var(--lg-ink);margin:6px 0 8px}
+.lg-lead{font-family:var(--lg-serif);font-style:italic;font-size:1.05rem;line-height:1.45;color:var(--lg-text);padding-bottom:12px;border-bottom:1px solid var(--lg-ring);margin:0}
+.lg-card ol{list-style:none;counter-reset:g;margin:14px 0 0;padding:0}
+.lg-card li{counter-increment:g;position:relative;padding:0 0 10px 34px;line-height:1.5;font-size:.95rem}
+.lg-card li::before{content:counter(g);position:absolute;left:0;top:1px;width:23px;height:23px;border-radius:50%;border:1px solid var(--lg-accent);font-size:.72rem;font-weight:700;color:var(--lg-accent);display:flex;align-items:center;justify-content:center}
+.lg-card li b{color:var(--lg-ink)}
+.lg-end{font-family:var(--lg-serif);font-style:italic;font-size:1rem;color:var(--lg-ink);text-align:center;padding-top:12px;border-top:1px solid var(--lg-ring);margin:4px 0 0}
+.lg-beta{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--lg-muted);margin:10px 0 0}
+.lg-card a{color:var(--lg-accent)}
 </style>
 </head>
 <body>
+<div class="lg-ctl" role="toolbar" aria-label="Page controls">
+  <button type="button" id="lgAboutBtn" aria-label="About this app" title="About" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 10.8v6.2"/><circle cx="12" cy="7.3" r=".7" fill="currentColor"/></svg></button>
+  <!-- the video overview button joins here once the app is final and its explainer is made -->
+  <button type="button" id="lgGuideBtn" aria-label="How to use this app" title="Guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1-1.3 1.9v.6"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg></button>
+  <button type="button" id="lgThemeBtn" aria-label="Switch between dark and light mode" title="Dark / light"><svg class="lg-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="lg-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div>
 <div class="wrap">
   <header>
     <div>
@@ -464,11 +523,20 @@ footer .fine{font-size:12px;opacity:.75}
   </details>
 
   <footer>
-    <div>Visualization by Lakshmi Ganesan · November 12, 2026</div>
     <div class="fine">Sound is synthesised in your browser: plucked strings modelled on the tambura's jivāri bridge. Reference for rāga scales: <a href="https://ragasurabhi.com/carnatic-music/ragas.html">Rāga Surabhi</a> (ragasurabhi.com), a carefully documented public resource on Carnatic rāgas.</div>
+    <div class="lg-rights" style="flex-basis:100%;width:100%;font-size:12px;line-height:1.6;opacity:.8;margin-top:6px">Visualization by Lakshmi Ganesan · First developed 12 November 2026<br>© 2026 Lakshmi Ganesan. All rights reserved. · Beta version, development in progress</div>
   </footer>
 </div>
 
+<script>
+/* colours for the live drawings, in dark and light */
+(() => {
+  const D = {ivory:'239,230,210', muted:'157,151,168', brass:'217,164,65', samam:'236,102,112', laghu:'134,193,142', drutam:'230,168,95', bg:'20,22,35'};
+  const L = {ivory:'43,36,24', muted:'110,102,86', brass:'154,104,18', samam:'179,48,58', laghu:'79,134,87', drutam:'176,112,31', bg:'246,241,229'};
+  window.lgPal = () => document.documentElement.classList.contains('light') ? L : D;
+  window.lgThemeChanged = () => window.dispatchEvent(new Event('lg-theme'));
+})();
+</script>
 <script>
 (() => {
   // ---------- data ----------
@@ -904,7 +972,7 @@ footer .fine{font-size:12px;opacity:.75}
     geo = {W, H, cx, bridgeY, spreadB, spreadT};
 
     // dark room behind
-    c.fillStyle = '#141623'; c.fillRect(0, 0, W, H);
+    c.fillStyle = `rgb(${lgPal().bg})`; c.fillRect(0, 0, W, H);
     // neck: a rounded wooden column, lit from the centre
     const ng = c.createLinearGradient(cx - neckW / 2, 0, cx + neckW / 2, 0);
     ng.addColorStop(0, '#2a1a10'); ng.addColorStop(0.18, '#5b3a22'); ng.addColorStop(0.5, '#7a4f2e');
@@ -936,8 +1004,8 @@ footer .fine{font-size:12px;opacity:.75}
     c.fillStyle = bg; c.beginPath(); c.roundRect(cx - bw / 2, bridgeY - bh / 2, bw, bh, 3); c.fill();
     // soft vignette at the edges
     const vg = c.createLinearGradient(0, 0, W, 0);
-    vg.addColorStop(0, 'rgba(20,22,35,.85)'); vg.addColorStop(0.12, 'rgba(20,22,35,0)');
-    vg.addColorStop(0.88, 'rgba(20,22,35,0)'); vg.addColorStop(1, 'rgba(20,22,35,.85)');
+    vg.addColorStop(0, `rgba(${lgPal().bg},.85)`); vg.addColorStop(0.12, `rgba(${lgPal().bg},0)`);
+    vg.addColorStop(0.88, `rgba(${lgPal().bg},0)`); vg.addColorStop(1, `rgba(${lgPal().bg},.85)`);
     c.fillStyle = vg; c.fillRect(0, 0, W, H);
   }
   function stringX(i, y){
@@ -947,6 +1015,7 @@ footer .fine{font-size:12px;opacity:.75}
     return cx + off * spreadB * (1 - 0.25 * (y - bridgeY) / (geo.H - bridgeY));
   }
   window.addEventListener('resize', buildInstrument);
+  window.addEventListener('lg-theme', buildInstrument);
 
   function draw(now){
     const dt = Math.min(0.05, (now - tPrev) / 1000); tPrev = now;
@@ -1336,6 +1405,7 @@ footer .fine{font-size:12px;opacity:.75}
   const tc = $('trace'), tg = tc.getContext('2d');
   function sizeTrace(){ const r = tc.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; tc.width = r.width * dpr; tc.height = r.height * dpr; tg.setTransform(dpr, 0, 0, dpr, 0, 0); }
   window.addEventListener('resize', sizeTrace); sizeTrace();
+  window.addEventListener('lg-theme', () => drawTrace());
   function drawTrace(now = performance.now() / 1000){
     const W = tc.clientWidth, H = tc.clientHeight;
     if (!W) return;
@@ -1352,17 +1422,17 @@ footer .fine{font-size:12px;opacity:.75}
       SWARAS.slice(0, 12).forEach((sw, i) => {
         const c = oct * 1200 + swCents[i]; if (c < lo || c > hi) return;
         const major = i === 0 || i === 7, sung = nearC != null && Math.abs(c - nearC) < 1;
-        tg.strokeStyle = sung ? 'rgba(239,230,210,.45)' : major ? 'rgba(217,164,65,.45)' : 'rgba(157,151,168,.12)';
+        tg.strokeStyle = sung ? `rgba(${lgPal().ivory},.45)` : major ? `rgba(${lgPal().brass},.45)` : `rgba(${lgPal().muted},.12)`;
         tg.lineWidth = major || sung ? 1.2 : 1;
         tg.beginPath(); tg.moveTo(L, y(c)); tg.lineTo(W - 6, y(c)); tg.stroke();
         if (major || sung){
-          tg.fillStyle = sung ? '#efe6d2' : '#d9a441';
+          tg.fillStyle = sung ? `rgb(${lgPal().ivory})` : `rgb(${lgPal().brass})`;
           const mark = oct < 0 ? '\u0323' : oct > 0 ? '\u0307' : '';
           tg.fillText((i === 0 ? 'S' : sw.s) + mark + sw.sub, 8, y(c));
         }
       });
     }
-    tg.strokeStyle = '#efe6d2'; tg.lineWidth = 2.2; tg.lineJoin = 'round';
+    tg.strokeStyle = `rgb(${lgPal().ivory})`; tg.lineWidth = 2.2; tg.lineJoin = 'round';
     tg.beginPath(); let pen = false;
     trace.forEach(p => {
       const x = L + (W - 6 - L) * (1 - (now - p.t) / TRACE_SECS);
@@ -1371,7 +1441,7 @@ footer .fine{font-size:12px;opacity:.75}
     });
     tg.stroke();
     // swaras written by the phrase decoder, placed where each began
-    tg.font = '15px Marcellus, Georgia, serif'; tg.textAlign = 'center'; tg.textBaseline = 'bottom'; tg.fillStyle = '#d9a441';
+    tg.font = '15px Marcellus, Georgia, serif'; tg.textAlign = 'center'; tg.textBaseline = 'bottom'; tg.fillStyle = `rgb(${lgPal().brass})`;
     let px = -99, py = -99;
     marks.forEach(m => {
       const x = L + (W - 6 - L) * (1 - (now - m.t) / TRACE_SECS), yy = y(m.c) - 6;
@@ -1380,7 +1450,7 @@ footer .fine{font-size:12px;opacity:.75}
     });
     tg.textAlign = 'left'; tg.textBaseline = 'middle';
     const lastP = trace.length ? trace[trace.length - 1] : null;
-    if (lastP && lastP.c != null){ tg.fillStyle = '#d9a441'; tg.beginPath(); tg.arc(W - 6, y(lastP.c), 4, 0, Math.PI * 2); tg.fill(); }
+    if (lastP && lastP.c != null){ tg.fillStyle = `rgb(${lgPal().brass})`; tg.beginPath(); tg.arc(W - 6, y(lastP.c), 4, 0, Math.PI * 2); tg.fill(); }
   }
   // Each panel has its own button; one microphone serves whichever is listening.
   const MICUI = {
@@ -1786,6 +1856,61 @@ footer .fine{font-size:12px;opacity:.75}
   drawTrace();
 
   render();
+})();
+</script>
+<div class="lg-ov" id="lgAbout" role="dialog" aria-modal="true" aria-labelledby="lgAboutTitle">
+  <div class="lg-card">
+    <button type="button" class="lg-x" aria-label="Close">✕ Close</button>
+    <div class="lg-k">About</div>
+    <h3 id="lgAboutTitle">Shruti</h3>
+    <p class="lg-lead">A tambura in your browser: choose your Sa, and let it hold the śruti while you sing, with tools that listen for your pitch, your swaras and the rāga they suggest. For students, singers and anyone curious.</p>
+    <ol>
+      <li><b>Your Sa, your śruti.</b> Choose your kaṭṭai on the keyboard, and set the first string to Pañcamam, Madhyamam or Sa only.</li>
+      <li><b>A tambura, modelled.</b> Its strings are plucked in your browser, modelled on the jivāri bridge that gives the tambura its shimmer.</li>
+      <li><b>Tools that listen.</b> The Pitch, Swara and Rāga detectors listen to your voice on this device. The Swara and Rāga detectors are in beta, because a rāga lives between the notes, in its gamakas.</li>
+    </ol>
+    <p class="lg-end">Śruti mātā, laya pitā: the śruti is the mother of music.</p>
+    <p class="lg-beta">Beta version · development in progress</p>
+  </div>
+</div>
+<div class="lg-ov" id="lgGuide" role="dialog" aria-modal="true" aria-labelledby="lgGuideTitle">
+  <div class="lg-card">
+    <button type="button" class="lg-x" aria-label="Close">✕ Close</button>
+    <div class="lg-k">A guide for the curious</div>
+    <h3 id="lgGuideTitle">Finding your way around</h3>
+    <p class="lg-lead">No prior knowledge needed. Start with your Sa.</p>
+    <ol>
+      <li><b>Choose your Sa.</b> Tap a key for your kaṭṭai. The bands beneath it suggest common ranges for voices.</li>
+      <li><b>Set the first string.</b> Pa for most rāgas; Ma or Sa only for rāgas that leave out Pañcamam, such as Hindōḷam.</li>
+      <li><b>Play.</b> Press <i>Play tambura</i>, or the space bar.</li>
+      <li><b>Listen to yourself.</b> Open a listening tool and allow the microphone. Each has its own <i>i</i> to get you started. Headphones, or the tambura turned off, let it hear only your voice.</li>
+    </ol>
+    <p class="lg-end">Hold your Sa, and every swara finds its place.</p>
+    <p class="lg-beta">Beta version · development in progress</p>
+  </div>
+</div>
+<script>
+/* ── PAGE CONTROLS · shared across Lakshmi Ganesan's apps ── */
+(() => {
+  const $ = id => document.getElementById(id);
+  const lgIsLight = () => (document.documentElement.classList.contains("light"));
+  const lgSetLight = on => { if (on) { document.documentElement.classList.add("light"); lgThemeChanged(); } else { document.documentElement.classList.remove("light"); lgThemeChanged(); } };
+  $('lgThemeBtn').addEventListener('click', () => lgSetLight(!lgIsLight()));
+  // printing always uses the light, toner-friendly version, then returns to what was on screen
+  let lgWasLight = null;
+  window.addEventListener('beforeprint', () => { lgWasLight = lgIsLight(); if (!lgWasLight) lgSetLight(true); });
+  window.addEventListener('afterprint', () => { if (lgWasLight === false) lgSetLight(false); lgWasLight = null; });
+  const ovs = [];
+  [['lgAboutBtn','lgAbout'], ['lgGuideBtn','lgGuide']].forEach(([btn, id]) => {
+    const ov = $(id); if (!ov) return; ovs.push(ov);
+    const x = ov.querySelector('.lg-x');
+    const close = () => { ov.classList.remove('on'); document.body.style.overflow = ''; };
+    $(btn).addEventListener('click', () => { ovs.forEach(o => o.classList.remove('on')); ov.classList.add('on'); document.body.style.overflow = 'hidden'; x.focus(); });
+    x.addEventListener('click', close);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('on')) close(); });
+  });
+  window.lgAboutOpen = () => ovs.some(o => o.classList.contains('on'));
 })();
 </script>
 </body>

@@ -1,7 +1,9 @@
 <!DOCTYPE html>
+<!-- © 2026 Lakshmi Ganesan. All rights reserved. First developed 14 March 2026. -->
 <html lang="sa">
 <head>
 <meta charset="UTF-8">
+<meta name="copyright" content="© 2026 Lakshmi Ganesan. All rights reserved.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sanskrit Varṇamālā Mandala · v2.0</title>
 <style>
@@ -314,15 +316,48 @@ footer{display:flex;flex-wrap:wrap;justify-content:center;
   .toggle-wrap{display:none!important;}
   #tt{display:none!important;}
 }
+
+/* ── PAGE CONTROLS · shared across Lakshmi Ganesan's apps (top left; top right is kept free) ── */
+:root{--lg-bg:var(--bg);--lg-card:var(--tt-bg);--lg-ink:var(--tt-dev);--lg-text:var(--tt-name);--lg-muted:var(--tt-cat);--lg-accent:var(--header-title);--lg-ring:var(--ring-bold);--lg-serif:'Gentium Plus',serif}
+body{padding-top:0}
+.lg-ctl{position:fixed;top:16px;left:20px;z-index:1000;display:flex;gap:8px}
+.lg-ctl button{width:38px;height:38px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:var(--lg-accent);background:var(--lg-bg);border:1px solid var(--lg-ring);box-shadow:0 2px 14px rgba(0,0,0,.35);transition:border-color .2s,transform .2s}
+.lg-ctl button:hover{border-color:var(--lg-accent);transform:translateY(-1px)}
+.lg-ctl button:focus-visible{outline:2px solid var(--lg-accent);outline-offset:2px}
+.lg-ctl svg{width:18px;height:18px}
+.lg-moon{display:none} html.light .lg-sun{display:none} html.light .lg-moon{display:block}
+html.light .lg-ctl button{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+@media (max-width:760px){body{padding-top:0} .lg-ctl{position:static;padding:12px 16px 4px} .lg-ctl button{box-shadow:none}}
+@media print{.lg-ctl{display:none!important} body{padding-top:0}}
+/* About card: the Melakarta structure, in this app's own type and colours */
+.lg-ov{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,20,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+html.light .lg-ov{background:rgba(40,30,10,.25)}
+.lg-ov.on{display:flex}
+.lg-card{position:relative;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;padding:22px 28px 18px;border-radius:14px;background:var(--lg-card);border:1px solid var(--lg-ring);box-shadow:0 18px 50px rgba(0,0,0,.45);color:var(--lg-text)}
+.lg-x{position:absolute;top:16px;right:18px;font-size:.72rem;letter-spacing:.08em;color:var(--lg-muted);background:none;border:1px solid var(--lg-ring);border-radius:20px;padding:3px 10px;cursor:pointer}
+.lg-x:hover{color:var(--lg-ink);border-color:var(--lg-ink)}
+.lg-k{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--lg-muted);font-weight:600}
+.lg-card h3{font-family:var(--lg-serif);font-weight:500;font-size:1.8rem;line-height:1.1;color:var(--lg-ink);margin:6px 0 8px}
+.lg-lead{font-family:var(--lg-serif);font-style:italic;font-size:1.05rem;line-height:1.45;color:var(--lg-text);padding-bottom:12px;border-bottom:1px solid var(--lg-ring);margin:0}
+.lg-card ol{list-style:none;counter-reset:g;margin:14px 0 0;padding:0}
+.lg-card li{counter-increment:g;position:relative;padding:0 0 10px 34px;line-height:1.5;font-size:.95rem}
+.lg-card li::before{content:counter(g);position:absolute;left:0;top:1px;width:23px;height:23px;border-radius:50%;border:1px solid var(--lg-accent);font-size:.72rem;font-weight:700;color:var(--lg-accent);display:flex;align-items:center;justify-content:center}
+.lg-card li b{color:var(--lg-ink)}
+.lg-end{font-family:var(--lg-serif);font-style:italic;font-size:1rem;color:var(--lg-ink);text-align:center;padding-top:12px;border-top:1px solid var(--lg-ring);margin:4px 0 0}
+.lg-beta{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--lg-muted);margin:10px 0 0}
+.lg-card a{color:var(--lg-accent)}
+.lg-card h3,.lg-k,.lg-x,.lg-beta{font-family:'Cinzel',serif} .lg-card h3{font-weight:600;font-size:1.3rem;letter-spacing:.06em} .lg-card{font-family:var(--lg-serif)}
 </style>
 </head>
 <body>
 
-<div class="toggle-wrap">
-  <button class="toggle-btn" id="toggleBtn" onclick="toggleMode()">
-    <span class="toggle-icon" id="toggleIcon">☀️</span>
-    <span id="toggleLabel">Light</span>
-  </button>
+
+<div class="lg-ctl" role="toolbar" aria-label="Page controls">
+  <button type="button" id="lgAboutBtn" aria-label="About this app" title="About" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 10.8v6.2"/><circle cx="12" cy="7.3" r=".7" fill="currentColor"/></svg></button>
+  <!-- the video overview button joins here once the app is final and its explainer is made -->
+  <button type="button" id="lgGuideBtn" aria-label="How to use this app" title="Guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1-1.3 1.9v.6"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg></button>
+  <button type="button" id="lgThemeBtn" aria-label="Switch between dark and light mode" title="Dark / light"><svg class="lg-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="lg-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
 </div>
 
 <header>
@@ -337,7 +372,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:center;
 <div id="tt"></div>
 <footer id="footer"></footer>
 <button id="legendClear" onclick="clearHL()">✕ &nbsp;Clear filter</button>
-<div class="attribution">Visualization by Lakshmi Ganesan &nbsp;·&nbsp; 2026 &nbsp;·&nbsp; Built with Claude</div>
+<div class="lg-rights" style="flex-basis:100%;width:100%;font-size:12px;line-height:1.6;margin-top:6px;text-align:center;padding:4px 16px 28px;color:var(--leg-text);transition:color .4s">Visualization by Lakshmi Ganesan · First developed 14 March 2026<br>© 2026 Lakshmi Ganesan. All rights reserved. · Beta version, development in progress</div>
 
 <script>
 // ── THEME
@@ -345,8 +380,6 @@ let isLight = false;
 function toggleMode(){
   isLight = !isLight;
   document.documentElement.classList.toggle('light', isLight);
-  document.getElementById('toggleIcon').textContent = isLight ? '🌙' : '☀️';
-  document.getElementById('toggleLabel').textContent = isLight ? 'Dark' : 'Light';
   redraw();
 }
 function cv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
@@ -990,5 +1023,59 @@ buildChart();
   </svg>
 </div>
 
+<div class="lg-ov" id="lgAbout" role="dialog" aria-modal="true" aria-labelledby="lgAboutTitle">
+  <div class="lg-card">
+    <button type="button" class="lg-x" aria-label="Close">✕ Close</button>
+    <div class="lg-k">About</div>
+    <h3 id="lgAboutTitle">Varṇamālā · वर्णमाला</h3>
+    <p class="lg-lead">A maṇḍalam of the Sanskrit alphabet, the garland of sounds, arranged by where and how each sound is made. For students, chanters and anyone curious.</p>
+    <ol>
+      <li><b>Sounds, in their places.</b> Vowels (svaras) and consonants (vyañjanas) sit by place of articulation, from the throat to the lips, and by how each is sounded.</li>
+      <li><b>Every letter, in full.</b> Each letter opens its Devanāgarī form, its transliteration, its name and how it is pronounced, with a familiar word to anchor it.</li>
+      <li><b>The anatomy of sounds.</b> A side panel shows where in the mouth each group of sounds is made, and lights up its letters.</li>
+    </ol>
+    <p class="lg-end">Every word is a garland strung from these few sounds.</p>
+    <p class="lg-beta">Beta version · development in progress</p>
+  </div>
+</div>
+<div class="lg-ov" id="lgGuide" role="dialog" aria-modal="true" aria-labelledby="lgGuideTitle">
+  <div class="lg-card">
+    <button type="button" class="lg-x" aria-label="Close">✕ Close</button>
+    <div class="lg-k">A guide for the curious</div>
+    <h3 id="lgGuideTitle">Finding your way around</h3>
+    <p class="lg-lead">No prior knowledge needed. Start anywhere, and follow your curiosity.</p>
+    <ol>
+      <li><b>Open a letter.</b> Hover over a letter, or tap it, to see its card.</li>
+      <li><b>Light up a group.</b> Tap a group in the legend to highlight its letters. Tap it again, or <i>Clear filter</i>, to see them all.</li>
+      <li><b>Look inside the mouth.</b> Open <i>Anatomy of Sounds</i> on the left edge, and tap a place of articulation to see the letters made there.</li>
+    </ol>
+    <p class="lg-end">Say each sound aloud as you read; the mouth remembers what the eye forgets.</p>
+    <p class="lg-beta">Beta version · development in progress</p>
+  </div>
+</div>
+<script>
+/* ── PAGE CONTROLS · shared across Lakshmi Ganesan's apps ── */
+(() => {
+  const $ = id => document.getElementById(id);
+  const lgIsLight = () => (isLight);
+  const lgSetLight = on => { if (on) { if (!isLight) toggleMode(); } else { if (isLight) toggleMode(); } };
+  $('lgThemeBtn').addEventListener('click', () => lgSetLight(!lgIsLight()));
+  // printing always uses the light, toner-friendly version, then returns to what was on screen
+  let lgWasLight = null;
+  window.addEventListener('beforeprint', () => { lgWasLight = lgIsLight(); if (!lgWasLight) lgSetLight(true); });
+  window.addEventListener('afterprint', () => { if (lgWasLight === false) lgSetLight(false); lgWasLight = null; });
+  const ovs = [];
+  [['lgAboutBtn','lgAbout'], ['lgGuideBtn','lgGuide']].forEach(([btn, id]) => {
+    const ov = $(id); if (!ov) return; ovs.push(ov);
+    const x = ov.querySelector('.lg-x');
+    const close = () => { ov.classList.remove('on'); document.body.style.overflow = ''; };
+    $(btn).addEventListener('click', () => { ovs.forEach(o => o.classList.remove('on')); ov.classList.add('on'); document.body.style.overflow = 'hidden'; x.focus(); });
+    x.addEventListener('click', close);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('on')) close(); });
+  });
+  window.lgAboutOpen = () => ovs.some(o => o.classList.contains('on'));
+})();
+</script>
 </body>
 </html>
