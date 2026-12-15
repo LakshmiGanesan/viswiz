@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0e1120">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Gentium+Plus:ital,wght@0,400;0,700;1,400;1,700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: three choices on the left (tāḷa family × jāti matrix, nadai row beneath it),
    the Āvartanam as the centrepiece on the right, laid out as a line directly below its wheel. */
@@ -21,7 +21,8 @@
   --ink:#1c2140; --text:#33364a; --muted:#767a8e; --rule:#e2e0d8;
   --laghu:#4f8657; --drutam:#bf7f2c; --anu:#83539d; --samam:#b3303a; --pulse:#3767a6;
   --t-laghu:#e9f2e7; --t-drutam:#f7ecdc; --t-anu:#f0e7f5; --t-group:#e4eff0; --t-on:#fff3cf;
-  --serif:"EB Garamond", Garamond, "Iowan Old Style", Georgia, serif;
+  --serif:"Gentium Plus", Georgia, serif;
+  --cap:"Cinzel","Gentium Plus",serif;
   --sans:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
   color-scheme: light;
 }
@@ -38,7 +39,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:18px 22px 34px;display:grid;gap:20px}
-.label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.label{font-family:var(--cap);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
 
 /* top bar */
 .bar{display:flex;align-items:center;gap:8px;align-self:start;justify-self:end}
@@ -51,7 +52,7 @@ button{font:inherit;color:inherit}
 /* header */
 header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px 28px;align-items:center;padding:6px 0 18px;border-bottom:1px solid var(--rule)}
 .ttl .kicker{display:block;margin-bottom:6px}
-h1{font-family:var(--serif);font-weight:500;font-size:clamp(2.6rem,6vw,3.8rem);color:var(--ink);margin:0;line-height:1}
+h1{font-family:var(--cap);text-transform:uppercase;letter-spacing:.06em;font-weight:400;font-size:clamp(2.2rem,5vw,3.2rem);color:var(--ink);margin:0;line-height:1}
 .sub{font-family:var(--serif);font-style:italic;font-size:1.2rem;color:var(--text);margin-top:4px}
 .byline{font-size:.84rem;color:var(--muted);margin-top:6px}
 .byline b{font-weight:500;color:var(--text)}
@@ -243,6 +244,18 @@ body{padding-top:64px}
 .lg-end{font-family:var(--lg-serif);font-style:italic;font-size:1rem;color:var(--lg-ink);text-align:center;padding-top:12px;border-top:1px solid var(--lg-ring);margin:4px 0 0}
 .lg-beta{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--lg-muted);margin:10px 0 0}
 .lg-card a{color:var(--lg-accent)}
+
+/* ── TYPE · shared across Lakshmi Ganesan's apps, after the Melakarta Explorer ──
+   Cinzel: names, labels and card titles, always in capitals (any IAST letter it lacks falls back to Gentium Plus capitals).
+   Gentium Plus: reading text and swara notation (complete IAST, and the dots of mandra and tāra).
+   Source Sans 3: interface and numbers. Noto Serif Devanagari and Noto Serif Tamil: the scripts themselves. */
+.lg-card{font-family:'Gentium Plus',Georgia,serif}
+.lg-card h3,.lg-k,.lg-x,.lg-beta{font-family:'Cinzel','Gentium Plus',serif}
+.lg-card h3{font-weight:600;font-size:1.3rem;letter-spacing:.06em;text-transform:uppercase}
+
+/* Beta badge beside the app's name: every app until it is published as final */
+.lg-pill{font-family:'Source Sans 3',system-ui,sans-serif;font-style:normal;font-weight:600;font-size:.72rem;line-height:1.4;letter-spacing:.12em;
+  text-transform:uppercase;vertical-align:super;margin-left:10px;padding:2px 8px;border:1px solid var(--lg-accent);color:var(--lg-accent);border-radius:999px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -259,7 +272,7 @@ body{padding-top:64px}
 <header>
   <div class="ttl">
     <span class="label kicker">35 Tāḷas · Carnatic Classical Music</span>
-    <h1>Samam</h1>
+    <h1>Samam<span class="lg-pill">Beta</span></h1>
     <div class="sub">Tāḷam Explorer · 35 tāḷas, 175 rhythms, one point of return</div>
     <div class="byline">Visualisation by <b>Lakshmi Ganesan</b> · v1.0 · 11 November 2026</div>
   </div>
@@ -549,11 +562,11 @@ function renderWheel(){
     const ticks=[];
     for (let d=0; d<nd; d++){ const [x,y]=P(R0+9,a0+(a1-a0)*(d+.5)/nd); const t=E("circle",{cx:x,cy:y,r:Math.max(1.3,Math.min(2.6,50/(N*nd)+1)),fill:"var(--rule)"}); w.append(t); ticks.push(t); }
     const [tx,ty]=P((R0+R1)/2+6,(a0+a1)/2);
-    const t=E("text",{x:tx,y:ty,"text-anchor":"middle","dominant-baseline":"central","font-family":"EB Garamond, Georgia, serif","font-size":N>20?10:N>12?13:16,fill:i===0?"var(--samam)":"var(--ink)"});
+    const t=E("text",{x:tx,y:ty,"text-anchor":"middle","dominant-baseline":"central","font-family":"Gentium Plus, Georgia, serif","font-size":N>20?10:N>12?13:16,fill:i===0?"var(--samam)":"var(--ink)"});
     t.textContent=i+1; w.append(t); segs.push({p,ticks,base:tint(c.a)});
   });
   const [sx,sy]=P(R0-11,0); w.append(E("circle",{cx:sx,cy:sy,r:4.5,fill:"var(--samam)"}));
-  const c1=E("text",{x:CX,y:CY-2,"text-anchor":"middle","font-family":"EB Garamond, Georgia, serif","font-size":34,fill:"var(--ink)"}); c1.textContent=N;
+  const c1=E("text",{x:CX,y:CY-2,"text-anchor":"middle","font-family":"Gentium Plus, Georgia, serif","font-size":34,fill:"var(--ink)"}); c1.textContent=N;
   const c2=E("text",{x:CX,y:CY+18,"text-anchor":"middle","font-family":"Source Sans 3, sans-serif","font-size":9.5,"letter-spacing":"1.6",fill:"var(--muted)"}); c2.textContent="COUNTS";
   w.append(c1,c2);
   hand=E("line",{x1:CX,y1:CY-R0+20,x2:CX,y2:CY-R1-2,stroke:"var(--samam)","stroke-width":1.8,"stroke-linecap":"round"}); w.append(hand);
